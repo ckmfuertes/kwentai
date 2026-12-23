@@ -51,6 +51,9 @@ jobs:
       - name: Typecheck (pyright)
         run: uv run pyright
 
+      - name: Migrate (alembic)
+        run: uv run alembic upgrade head
+
       - name: Test (pytest)
         run: uv run pytest -v
 
