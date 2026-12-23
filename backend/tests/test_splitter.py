@@ -220,6 +220,57 @@ def test_negative_discount_sign_aware_tie_breaking() -> None:
     assert [p.total_minor for p in result.participants] == [66, 67, 67]
 
 
+def test_unequal_remainders_favor_largest_remainder_over_sort_order() -> None:
+    participants = [
+        SplitParticipantInput(participant_id="a", name="Ana", sort_order=0),
+        SplitParticipantInput(participant_id="b", name="Ben", sort_order=1),
+        SplitParticipantInput(participant_id="c", name="Cara", sort_order=2),
+    ]
+
+    # 100 split 1:2:4 -> remainders 2/7, 4/7, 1/7; Ben (sort_order=1) must win the extra centavo.
+    pos = compute_split(
+        SplitInput(
+            participants=participants,
+            items=[
+                SplitItemInput(
+                    item_id="i1",
+                    name="Shared",
+                    line_total_minor=100,
+                    allocations=[
+                        SplitAllocationInput(participant_id="a", weight=1),
+                        SplitAllocationInput(participant_id="b", weight=2),
+                        SplitAllocationInput(participant_id="c", weight=4),
+                    ],
+                )
+            ],
+        )
+    )
+    _assert_invariant(pos)
+    assert [p.item_subtotal_minor for p in pos.participants] == [14, 29, 57]
+
+    neg = compute_split(
+        SplitInput(
+            participants=participants,
+            items=[
+                SplitItemInput(
+                    item_id=f"i{idx}",
+                    name=f"Item {idx}",
+                    line_total_minor=subtotal,
+                    allocations=[SplitAllocationInput(participant_id=p.participant_id, weight=1)],
+                )
+                for idx, (p, subtotal) in enumerate(zip(participants, (1, 2, 4), strict=True))
+            ],
+            adjustments=[
+                SplitAdjustmentInput(
+                    label="Voucher", amount_minor=-100, distribution="proportional"
+                )
+            ],
+        )
+    )
+    _assert_invariant(neg)
+    assert [p.adjustments_minor for p in neg.participants] == [-14, -29, -57]
+
+
 def test_extreme_equal_discount_allows_negative_participant_totals() -> None:
     data = SplitInput(
         participants=[
