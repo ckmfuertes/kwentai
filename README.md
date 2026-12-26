@@ -6,11 +6,12 @@ See [SPEC.md](SPEC.md), [AGENTS.md](AGENTS.md), and [TASKS.md](TASKS.md) for the
 
 ## Current Status
 
-**Slices 1–3 complete** (next: Slice 4 — Supabase JWKS Auth, Access Control & Profile API):
+**Slices 1–4 complete** (next: Slice 5 — Bills CRUD, Paid Drift, Public `/s/{slug}` & Demo API):
 
 - **Slice 1:** Monorepo scaffold, FastAPI `/healthz` skeleton with standard error envelopes and production config guardrails, local `postgres:16-alpine` via Docker Compose, multi-stage Dockerfile, and CI workflow.
 - **Slice 2:** Pure integer minor-unit receipt math engine (`splitter.py`, `schemas/split.py`) with sign-aware Largest Remainder rounding, reconciliation, and paid-drift unit tests.
 - **Slice 3:** Async SQLAlchemy 2.0 engine/session factory (`core/db.py`), `public.*` ORM models (`models/`), initial Alembic migration (`0001_initial_schema.py`), and idempotent Supabase trigger/RLS/backfill script (`supabase/bootstrap.sql`).
+- **Slice 4:** Async JWKS JWT verification (`core/security.py`) with TTL cache and key-rotation refresh, access-control dependencies (`api/deps.py`) with `pending`/`active`/`disabled` gating and dev auto-provisioning, `/api/v1/me` (`GET`/`PATCH`), and offline RSA-signed tests (`tests/conftest.py`, `tests/test_security.py`).
 
 ## Repository Layout
 
@@ -22,10 +23,16 @@ kwentai/
 │   │   │   └── 0001_initial_schema.py
 │   │   └── env.py
 │   ├── app/
+│   │   ├── api/
+│   │   │   ├── deps.py           # Auth, active-profile, settings & JWKS deps
+│   │   │   └── v1/
+│   │   │       ├── me.py         # GET/PATCH /api/v1/me
+│   │   │       └── router.py     # Mounts v1 sub-routers
 │   │   ├── core/
 │   │   │   ├── config.py         # Pydantic BaseSettings + prod guardrails
 │   │   │   ├── db.py             # Async SQLAlchemy engine & session factory
-│   │   │   └── errors.py         # Standard error envelope handlers
+│   │   │   ├── errors.py         # Standard error envelope handlers
+│   │   │   └── security.py       # Async-safe JWKS cache + PyJWT verification
 │   │   ├── models/               # SQLAlchemy 2.0 ORM (public.* only)
 │   │   │   ├── __init__.py
 │   │   │   ├── base.py           # DeclarativeBase, naming conventions, UTC timestamps
@@ -33,14 +40,17 @@ kwentai/
 │   │   │   ├── profile.py        # profiles
 │   │   │   └── scan_log.py       # scan_logs
 │   │   ├── schemas/
+│   │   │   ├── profile.py        # Profile response & update DTOs
 │   │   │   └── split.py          # Pure Pydantic v2 split DTOs
 │   │   ├── services/
 │   │   │   └── splitter.py       # Pure receipt math engine
-│   │   └── main.py               # FastAPI factory, CORS, GET /healthz
+│   │   └── main.py               # FastAPI factory, CORS, /api/v1, GET /healthz
 │   ├── supabase/
 │   │   └── bootstrap.sql         # Supabase-only auth.users trigger + RLS + backfill
 │   ├── tests/
+│   │   ├── conftest.py           # Shared offline RSA/JWT auth fixtures
 │   │   ├── test_health.py        # /healthz, error envelope & config guardrail tests
+│   │   ├── test_security.py      # Offline JWKS, auth gating & /api/v1/me tests
 │   │   └── test_splitter.py      # Receipt math & invariant tests
 │   ├── .dockerignore
 │   ├── .env.example
