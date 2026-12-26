@@ -1,7 +1,9 @@
+import uuid
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -14,6 +16,7 @@ from app.core.security import (
     JWKSFetchError,
     verify_supabase_jwt,
 )
+from app.models.bill import Bill
 from app.models.profile import Profile
 
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -108,3 +111,17 @@ async def require_active_user(
             detail=f"Account is {profile.status}",
         )
     return profile
+
+
+async def get_owned_bill(
+    bill_id: uuid.UUID,
+    profile: Annotated[Profile, Depends(require_active_user)],
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> Bill:
+    bill = await session.scalar(select(Bill).where(Bill.id == bill_id, Bill.owner_id == profile.id))
+    if bill is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Bill not found",
+        )
+    return bill
