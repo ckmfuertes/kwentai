@@ -2,7 +2,7 @@ import json
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, model_validator
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 Environment = Literal["development", "staging", "production", "test"]
@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     ENVIRONMENT: Environment = "development"
     DATABASE_URL: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/kwentai"
     SUPABASE_URL: str = ""
-    GEMINI_API_KEY: str = ""
+    GEMINI_API_KEY: SecretStr = SecretStr("")
     GEMINI_PRIMARY_MODEL: str = ""
     GEMINI_FALLBACK_MODEL: str = ""
     DAILY_SCAN_LIMIT: int = Field(default=15, ge=0)

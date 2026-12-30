@@ -10,6 +10,7 @@ import jwt
 SUPABASE_AUDIENCE = "authenticated"
 ALLOWED_ALGORITHMS = ("RS256", "ES256")
 DEFAULT_JWKS_TTL_SECONDS = 300.0
+DEFAULT_JWKS_REFRESH_COOLDOWN_SECONDS = 30.0
 DEFAULT_JWKS_TIMEOUT_SECONDS = 10.0
 
 
@@ -32,9 +33,11 @@ class JWKSCache:
     def __init__(
         self,
         ttl_seconds: float = DEFAULT_JWKS_TTL_SECONDS,
+        refresh_cooldown_seconds: float = DEFAULT_JWKS_REFRESH_COOLDOWN_SECONDS,
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
         self._ttl_seconds = ttl_seconds
+        self._refresh_cooldown_seconds = refresh_cooldown_seconds
         self._transport = transport
         self._lock = asyncio.Lock()
         self._jwks_url: str | None = None
@@ -80,6 +83,13 @@ class JWKSCache:
         async with self._lock:
             if self._is_fresh(jwks_url) and kid in self._keys:
                 return self._keys[kid]
+            # Avoid outbound JWKS storms triggered by forged unknown kid headers.
+            if (
+                self._jwks_url == jwks_url
+                and bool(self._keys)
+                and (time.monotonic() - self._fetched_at) < self._refresh_cooldown_seconds
+            ):
+                raise InvalidTokenError("Unknown signing key")
             await self._refresh(jwks_url)
             jwk = self._keys.get(kid)
             if jwk is None:

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -48,6 +48,7 @@ export default function LoginPage() {
   const [formError, setFormError] = useState<string | null>(null);
   const [formNotice, setFormNotice] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const submittingRef = useRef(false);
 
   const loadProfile = useCallback(
     async (sessionEmail: string, signal?: AbortSignal) => {
@@ -145,9 +146,11 @@ export default function LoginPage() {
     })();
 
     const { data: listener } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
+      (event, session) => {
         if (!session?.user?.email) {
           setStage({ kind: "signed_out" });
+        } else if (event === "SIGNED_IN" && !submittingRef.current) {
+          void loadProfile(session.user.email, controller.signal);
         }
       },
     );
@@ -156,7 +159,7 @@ export default function LoginPage() {
       controller.abort();
       listener.subscription.unsubscribe();
     };
-  }, [router]);
+  }, [router, loadProfile]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -172,6 +175,7 @@ export default function LoginPage() {
     const trimmedEmail = email.trim();
     const trimmedName = displayName.trim();
 
+    submittingRef.current = true;
     setSubmitting(true);
     try {
       if (authTab === "signin") {
@@ -206,6 +210,7 @@ export default function LoginPage() {
         }
       }
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   };

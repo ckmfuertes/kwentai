@@ -916,6 +916,7 @@
               "$ref": "#/components/schemas/BillAllocationWrite"
             },
             "type": "array",
+            "maxItems": 100,
             "title": "Allocations"
           }
         },
@@ -1203,6 +1204,7 @@
               "$ref": "#/components/schemas/BillParticipantWrite"
             },
             "type": "array",
+            "maxItems": 100,
             "title": "Participants"
           },
           "items": {
@@ -1210,6 +1212,7 @@
               "$ref": "#/components/schemas/BillItemWrite"
             },
             "type": "array",
+            "maxItems": 500,
             "title": "Items"
           },
           "adjustments": {
@@ -1217,6 +1220,7 @@
               "$ref": "#/components/schemas/BillAdjustmentWrite"
             },
             "type": "array",
+            "maxItems": 50,
             "title": "Adjustments"
           }
         },
@@ -1927,6 +1931,7 @@
               "$ref": "#/components/schemas/SplitPreviewParticipant"
             },
             "type": "array",
+            "maxItems": 100,
             "title": "Participants"
           },
           "items": {
@@ -1934,6 +1939,7 @@
               "$ref": "#/components/schemas/BillItemWrite"
             },
             "type": "array",
+            "maxItems": 500,
             "title": "Items"
           },
           "adjustments": {
@@ -1941,6 +1947,7 @@
               "$ref": "#/components/schemas/BillAdjustmentWrite"
             },
             "type": "array",
+            "maxItems": 50,
             "title": "Adjustments"
           },
           "paid_by_client_id": {

@@ -103,10 +103,10 @@ export async function scanReceiptWithRetry(
   file: File | Blob,
   options?: { signal?: AbortSignal; filename?: string },
 ): Promise<ScanReceiptResult | ScanReceiptError> {
-  const token = typeof window !== "undefined" ? await getAccessToken() : null;
   const maxAttempts = 2;
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const token = typeof window !== "undefined" ? await getAccessToken() : null;
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), SCAN_TIMEOUT_MS);
 

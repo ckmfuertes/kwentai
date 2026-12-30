@@ -34,4 +34,6 @@ Thumbs.db
 .vscode/
 .idea/
 .agent*
+.impeccable/
 skills-lock.json
+frontend/AGENTS.md

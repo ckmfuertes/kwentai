@@ -73,19 +73,19 @@ export default function BillsPage() {
 
         void pingHealthz(controller.signal);
 
-        const meRes = await apiClient.GET("/api/v1/me", {
-          signal: controller.signal,
-        });
+        const [meRes, billsRes] = await Promise.all([
+          apiClient.GET("/api/v1/me", { signal: controller.signal }),
+          apiClient.GET("/api/v1/bills", { signal: controller.signal }),
+        ]);
+        clearTimeout(wakeTimer);
         if (controller.signal.aborted) return;
 
         if (meRes.response.status === 401 || meRes.response.status === 404) {
-          clearTimeout(wakeTimer);
           router.replace("/login");
           return;
         }
 
         if (!meRes.response.ok || !meRes.data) {
-          clearTimeout(wakeTimer);
           setError(
             extractApiError(
               meRes.error,
@@ -98,7 +98,6 @@ export default function BillsPage() {
         }
 
         if (meRes.data.status !== "active") {
-          clearTimeout(wakeTimer);
           router.replace("/login");
           return;
         }
@@ -108,12 +107,6 @@ export default function BillsPage() {
             detail: meRes.data,
           }),
         );
-
-        const billsRes = await apiClient.GET("/api/v1/bills", {
-          signal: controller.signal,
-        });
-        clearTimeout(wakeTimer);
-        if (controller.signal.aborted) return;
 
         if (!billsRes.response.ok || !billsRes.data) {
           setError(

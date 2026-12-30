@@ -156,7 +156,7 @@ class GoogleGenAIReceiptExtractor:
 
 
 def build_receipt_extractor(settings: Settings) -> ReceiptExtractor:
-    return GoogleGenAIReceiptExtractor(settings.GEMINI_API_KEY)
+    return GoogleGenAIReceiptExtractor(settings.GEMINI_API_KEY.get_secret_value())
 
 
 def detect_image_mime_type(data: bytes) -> str | None:

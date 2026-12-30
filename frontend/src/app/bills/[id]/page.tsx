@@ -58,18 +58,21 @@ function BillDetailContent() {
 
         void pingHealthz(controller.signal);
 
-        const meRes = await apiClient.GET("/api/v1/me", {
-          signal: controller.signal,
-        });
+        const [meRes, billRes] = await Promise.all([
+          apiClient.GET("/api/v1/me", { signal: controller.signal }),
+          apiClient.GET("/api/v1/bills/{bill_id}", {
+            params: { path: { bill_id: billId } },
+            signal: controller.signal,
+          }),
+        ]);
+        clearTimeout(wakeTimer);
         if (controller.signal.aborted) return;
 
         if (meRes.response.status === 401 || meRes.response.status === 404) {
-          clearTimeout(wakeTimer);
           router.replace("/login");
           return;
         }
         if (!meRes.response.ok || !meRes.data) {
-          clearTimeout(wakeTimer);
           setError(
             extractApiError(
               meRes.error,
@@ -81,7 +84,6 @@ function BillDetailContent() {
           return;
         }
         if (meRes.data.status !== "active") {
-          clearTimeout(wakeTimer);
           router.replace("/login");
           return;
         }
@@ -93,14 +95,7 @@ function BillDetailContent() {
           }),
         );
 
-        const billRes = await apiClient.GET("/api/v1/bills/{bill_id}", {
-          params: { path: { bill_id: billId } },
-          signal: controller.signal,
-        });
-        clearTimeout(wakeTimer);
-        if (controller.signal.aborted) return;
-
-        if (billRes.response.status === 404) {
+        if (billRes.response.status === 404 || billRes.response.status === 422) {
           setNotFound(true);
           setIsWaking(false);
           setLoading(false);

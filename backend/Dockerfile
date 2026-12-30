@@ -24,6 +24,8 @@ RUN groupadd --system appuser && useradd --system --gid appuser --home /app appu
 WORKDIR /app
 
 COPY --from=builder --chown=appuser:appuser /app/.venv /app/.venv
+COPY --chown=appuser:appuser alembic.ini ./
+COPY --chown=appuser:appuser alembic ./alembic
 COPY --chown=appuser:appuser app ./app
 
 USER appuser
