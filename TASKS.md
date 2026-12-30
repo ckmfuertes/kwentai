@@ -125,7 +125,7 @@ Expected: All security & profile tests pass 100% offline.
 - [x] `PUT /api/v1/bills/{bill_id}` validates non-null `participant.id` values are unique within `participants[]` (`422` on duplicates) and strictly belong to `bill_id` (`422` otherwise); updates retained rows in place inside a single DB transaction, preserving `is_paid`, `paid_at`, and `paid_amount_minor` (except clearing all three if a previously `is_paid=true` participant is switched to become the bill's payer).
 - [x] `PATCH /api/v1/bills/{bill_id}/participants/{participant_id}/payment` (rejects payer with `400`) and `PATCH /api/v1/bills/{bill_id}/sharing` (toggle `is_public`, `rotate_slug` generating 96-bit `secrets.token_urlsafe(12)`).
 - [x] `GET /api/v1/share/{slug}` returns `PublicBillResponse` when `is_public=true` else `404`; never leaks `owner_id`, `email`, or internal auth IDs.
-- [x] `GET /api/v1/demo/bills` (2–3 curated receipts including PH VAT-inc dinner & coffee run) + unified stateless `POST /api/v1/split/preview` (used by both `/demo` and pre-save editor previews).
+- [x] `GET /api/v1/demo/bills` (2–3 curated receipts including PH VAT-inc dinner & coffee run) + unified stateless `POST /api/v1/split/preview` (used by both the embedded `/` live demo and pre-save editor previews).
 - [x] Integration tests against local Docker Postgres covering CRUD, BOLA (`404` on other user's bill), participant reordering on `PUT`, duplicate & foreign `participant.id` rejection (`422`), post-share edit preserving Paid + computing drift (plus clearing paid state when switched to payer), slug revoke/rotate, privacy leak assertions, `GET /api/v1/demo/bills`, and `POST /api/v1/split/preview`.
 
 **Verification:**
@@ -160,34 +160,34 @@ Expected: All scanner tests pass 100% offline with zero live Gemini calls.
 
 ---
 
-## Slice 7 — Frontend Shell, OpenAPI Client, Auth/Pending Flow, PWA & Demo Mode (Day 4 PM – Day 5)
-**Goal:** Scaffold Next.js App Router + Shadcn/ui + OpenAPI-typed client + Supabase Auth + installable PWA + working interactive `/demo`.
+## Slice 7 — Frontend Shell, OpenAPI Client, Auth/Pending Flow, PWA & Embedded Live Demo (Day 4 PM – Day 5)
+**Goal:** Scaffold Next.js App Router + Shadcn/ui + OpenAPI-typed client + Supabase Auth + installable PWA + Luminous Fintech `/` landing with embedded interactive receipt demo (no separate `/demo` route).
 
 **Target Files:**
 - `backend/scripts/export_openapi.py`
 - `frontend/package.json`, `frontend/tsconfig.json`, `frontend/.env.example`
-- `frontend/public/icons/icon-192.png`, `frontend/public/icons/icon-512.png`
-- `frontend/src/app/manifest.ts`, `frontend/src/app/layout.tsx`, `frontend/src/app/globals.css`
+- `frontend/public/icons/icon-192.png`, `frontend/public/icons/icon-512.png`, `frontend/src/app/favicon.ico`
+- `frontend/src/app/manifest.ts`, `frontend/src/app/layout.tsx`, `frontend/src/app/globals.css`, `frontend/src/app/(home)/loading.tsx`, `frontend/src/app/login/loading.tsx`, `frontend/src/app/not-found.tsx`
 - `frontend/src/lib/api/schema.d.ts`, `frontend/src/lib/api/client.ts`
-- `frontend/src/lib/supabase/client.ts`, `frontend/src/lib/money.ts`
-- `frontend/src/components/server-status-pill.tsx`, `frontend/src/components/split-breakdown.tsx`
-- `frontend/src/app/page.tsx`, `frontend/src/app/login/page.tsx`, `frontend/src/app/demo/page.tsx`
+- `frontend/src/lib/supabase/client.ts`, `frontend/src/lib/money.ts`, `frontend/src/lib/summary.ts`, `frontend/src/lib/participant-colors.ts`
+- `frontend/src/components/brand-mark.tsx`, `frontend/src/components/app-header.tsx`, `frontend/src/components/app-footer.tsx`, `frontend/src/components/receipt-ledger.tsx`, `frontend/src/components/split-breakdown.tsx`, `frontend/src/components/live-demo-stage.tsx`, `frontend/src/components/mobile-total-bar.tsx`
+- `frontend/src/app/(home)/page.tsx`, `frontend/src/app/login/page.tsx`
 
 **Deliverables:**
-- [ ] `backend/scripts/export_openapi.py` sets harmless dummy env defaults via `os.environ.setdefault(...)` (keeping `ENVIRONMENT=development`) *before* importing `app.main` so it runs cleanly without `.env` on fresh clones/CI, and writes `app.openapi()` to `backend/openapi.json`; `npm run gen:api` generates `src/lib/api/schema.d.ts` from `../backend/openapi.json`, and `openapi-fetch` attaches Supabase Bearer JWT + `90s` timeout / 1x retry wrapper for scan requests.
-- [ ] `frontend/.env.example` documents `NEXT_PUBLIC_SUPABASE_ANON_KEY` (noting Supabase's newer `sb_publishable_...` key works in the same variable).
-- [ ] Silent `GET /healthz` mount ping with subtle header status pill (`Ready` / `Waking server...`). All FastAPI calls run client-side (zero SSR calls to Render Free).
-- [ ] Installable manifest-only PWA (`manifest.ts`, icons, `appleWebApp` metadata).
-- [ ] `/` landing page with Demo Mode CTA (client-side redirect for active signed-in users to `/bills`).
-- [ ] `/login` with Supabase Auth sign-in/sign-up, plus Pending Approval (with Demo Mode CTA) and Disabled holding screens driven by `GET /api/v1/me`.
-- [ ] `/demo` interactive read-only workspace fetching `GET /api/v1/demo/bills` and live-calculating via debounced `POST /api/v1/split/preview` (with `AbortController` cancelling stale in-flight requests).
+- [x] `backend/scripts/export_openapi.py` sets harmless dummy env defaults via `os.environ.setdefault(...)` (keeping `ENVIRONMENT=development`) *before* importing `app.main` so it runs cleanly without `.env` on fresh clones/CI, and writes `app.openapi()` to `backend/openapi.json`; `npm run gen:api` generates `src/lib/api/schema.d.ts` from `../backend/openapi.json`, and `openapi-fetch` attaches Supabase Bearer JWT + `90s` timeout / 1x retry wrapper for scan requests.
+- [x] `frontend/.env.example` documents `NEXT_PUBLIC_SUPABASE_ANON_KEY` (noting Supabase's newer `sb_publishable_...` key works in the same variable).
+- [x] Silent `GET /healthz` warm-up ping inside the live demo stage with calm inline `"Waking up the calculator…"` shimmer (no navbar status pill). All FastAPI calls run client-side (zero SSR calls to Render Free).
+- [x] Installable manifest-only PWA (`manifest.ts`, matching pine-emerald `#0B4F44` icons & `favicon.ico`, `appleWebApp` metadata).
+- [x] Luminous Fintech `/` landing page (`Split dinner, skip the math.`, S3 Step Card, slim dark footer with `Log in` & `GitHub`) embedding the interactive live receipt workspace directly (`GET /api/v1/demo/bills` + debounced `POST /api/v1/split/preview` with `AbortController`, serrated receipt edge, distinct friend chip colors, individual floating friend cards, chat summary preview/copy, no `/demo` route, no mobile drawer on `/`).
+- [x] `/login` with Supabase Auth sign-in/sign-up (password visibility toggle + optional `display_name` metadata matching `bootstrap.sql`), plus warm Pending Approval and Disabled holding screens linking back to `/#live-demo`.
+- [x] Route-scoped neutral white/gray `<Skeleton />` loading screens (`(home)/loading.tsx` and `login/loading.tsx`) and branded universal `not-found.tsx` matching Luminous Fintech.
 
 **Verification:**
 ```powershell
 cd backend; uv run python scripts/export_openapi.py
 cd frontend; npm run gen:api; npx tsc --noEmit; npm run lint; npm run build
 ```
-Expected: Zero TypeScript, lint, or build errors; `/demo` updates splits via real FastAPI backend.
+Expected: Zero TypeScript, lint, or build errors; `/` updates splits via real FastAPI backend.
 
 ---
 
@@ -195,7 +195,7 @@ Expected: Zero TypeScript, lint, or build errors; `/demo` updates splits via rea
 **Goal:** Complete authenticated bill flows, client-side photo compression, chat summary export, public `/s/[slug]`, and verify free-tier deployments end-to-end.
 
 **Target Files:**
-- `frontend/src/lib/image-compress.ts`, `frontend/src/lib/summary.ts`
+- `frontend/src/lib/image-compress.ts`
 - `frontend/src/components/profile-modal.tsx`, `frontend/src/components/bill-workspace.tsx`, `frontend/src/components/receipt-upload-card.tsx`
 - `frontend/src/app/bills/page.tsx`
 - `frontend/src/app/bills/new/page.tsx`
@@ -205,12 +205,12 @@ Expected: Zero TypeScript, lint, or build errors; `/demo` updates splits via rea
 **Deliverables:**
 - [ ] `/bills` list + Profile Settings modal (`display_name`, `default_payment_note`).
 - [ ] Client-side Canvas compressor (`<=1600px` long edge, JPEG ~0.8, target `<1 MB`) keeping compressed blob in memory across cold-start retries.
-- [ ] Unified `/bills/new` & `/bills/[id]` mobile-first workspace (client-side fetch behind skeleton + `Waking server...` pill):
+- [ ] Unified `/bills/new` & `/bills/[id]` mobile-first workspace (client-side fetch behind neutral skeleton + calm inline cold-start shimmer):
   - Snap/Upload (or Manual Add) -> OCR Reconciliation banner -> editable items, adjustments (`proportional`/`equal`), informational VAT-inclusive tax, currency selector (`PHP`/`USD`/`CAD`/`SGD`/`EUR`).
   - Pre-seed Participant #1 with owner `display_name` (fallback `"Me"`) as default payer; generate temporary `client_id`s via `crypto.randomUUID()` on the client.
   - Item assignment drawer/chips with multi-qty hint badge (`"1 / 3 units assigned"` when `quantity > 1 && sum(weights) != quantity`) and debounced (~250–300ms) live preview via `POST /api/v1/split/preview` using `AbortController` to cancel stale in-flight mobile responses.
   - Settlement panel: Paid toggles (hidden for payer), balance drift badge (`Paid X · Now Y · diff`), Messenger/chat copy-paste summary, share link toggle/rotate with soft confirmation if `unassigned_total_minor > 0` or `reconciliation_delta_minor != 0`.
-- [ ] Public read-only `/s/[slug]` page fetching client-side behind a skeleton + `Waking server...` pill, showing live breakdown, `payment_note`, payer name, Paid status, and drift badges (zero edit controls, zero owner PII).
+- [ ] Public read-only `/s/[slug]` page fetching client-side behind a neutral skeleton + calm inline cold-start shimmer, showing live breakdown, `payment_note`, payer name, Paid status, and drift badges (zero edit controls, zero owner PII).
 - [ ] Deployment runbook check: run `backend/supabase/bootstrap.sql` in Supabase SQL Editor, disable PostgREST Data API, configure env vars on Render Free & Vercel Hobby, push to `main`, and smoke-test all 7 scenarios from `SPEC.md` §6 (including mobile "Add to Home Screen").
 
 **Verification:**
@@ -218,4 +218,4 @@ Expected: Zero TypeScript, lint, or build errors; `/demo` updates splits via rea
 cd backend; uv run ruff check .; uv run pyright; uv run pytest -v
 cd frontend; npx tsc --noEmit; npm run lint; npm run build
 ```
-Expected: Full CI green; live Vercel + Render + Supabase deployment passes end-to-end receipt scan, save, share, paid-drift edit, and `/demo` smoke tests.
+Expected: Full CI green; live Vercel + Render + Supabase deployment passes end-to-end receipt scan, save, share, paid-drift edit, and embedded `/` live demo smoke tests.
