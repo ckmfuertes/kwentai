@@ -203,14 +203,14 @@ Expected: Zero TypeScript, lint, or build errors; `/` updates splits via real Fa
 - `frontend/src/app/s/[slug]/page.tsx`
 
 **Deliverables:**
-- [ ] `/bills` list + Profile Settings modal (`display_name`, `default_payment_note`).
-- [ ] Client-side Canvas compressor (`<=1600px` long edge, JPEG ~0.8, target `<1 MB`) keeping compressed blob in memory across cold-start retries.
-- [ ] Unified `/bills/new` & `/bills/[id]` mobile-first workspace (client-side fetch behind neutral skeleton + calm inline cold-start shimmer):
+- [x] `/bills` list + Profile Settings modal (`display_name`, `default_payment_note`).
+- [x] Client-side Canvas compressor (`<=1600px` long edge, JPEG ~0.8, target `<1 MB`) keeping compressed blob in memory across cold-start retries.
+- [x] Unified `/bills/new` & `/bills/[id]` mobile-first workspace (client-side fetch behind neutral skeleton + calm inline cold-start shimmer):
   - Snap/Upload (or Manual Add) -> OCR Reconciliation banner -> editable items, adjustments (`proportional`/`equal`), informational VAT-inclusive tax, currency selector (`PHP`/`USD`/`CAD`/`SGD`/`EUR`).
   - Pre-seed Participant #1 with owner `display_name` (fallback `"Me"`) as default payer; generate temporary `client_id`s via `crypto.randomUUID()` on the client.
   - Item assignment drawer/chips with multi-qty hint badge (`"1 / 3 units assigned"` when `quantity > 1 && sum(weights) != quantity`) and debounced (~250–300ms) live preview via `POST /api/v1/split/preview` using `AbortController` to cancel stale in-flight mobile responses.
   - Settlement panel: Paid toggles (hidden for payer), balance drift badge (`Paid X · Now Y · diff`), Messenger/chat copy-paste summary, share link toggle/rotate with soft confirmation if `unassigned_total_minor > 0` or `reconciliation_delta_minor != 0`.
-- [ ] Public read-only `/s/[slug]` page fetching client-side behind a neutral skeleton + calm inline cold-start shimmer, showing live breakdown, `payment_note`, payer name, Paid status, and drift badges (zero edit controls, zero owner PII).
+- [x] Public read-only `/s/[slug]` page fetching client-side behind a neutral skeleton + calm inline cold-start shimmer, showing live breakdown, `payment_note`, payer name, Paid status, and drift badges (zero edit controls, zero owner PII).
 - [ ] Deployment runbook check: run `backend/supabase/bootstrap.sql` in Supabase SQL Editor, disable PostgREST Data API, configure env vars on Render Free & Vercel Hobby, push to `main`, and smoke-test all 7 scenarios from `SPEC.md` §6 (including mobile "Add to Home Screen").
 
 **Verification:**

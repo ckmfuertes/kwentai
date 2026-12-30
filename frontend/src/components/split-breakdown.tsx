@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { CheckCircle2, ChevronDown, ChevronUp } from "lucide-react";
 import { Money } from "@/components/money";
 import type { ParticipantSplit, SplitResult } from "@/lib/api/client";
@@ -21,6 +21,8 @@ interface SplitBreakdownProps {
   isUpdating?: boolean;
   pulseKey?: number;
   className?: string;
+  renderParticipantAction?: (person: ParticipantSplit, index: number) => ReactNode;
+  copyWarningMessage?: string | null;
 }
 
 function ParticipantCard({
@@ -28,11 +30,13 @@ function ParticipantCard({
   index,
   currency,
   pulseKey,
+  action,
 }: {
   person: ParticipantSplit;
   index: number;
   currency: Currency;
   pulseKey?: number;
+  action?: ReactNode;
 }) {
   const [expanded, setExpanded] = useState(false);
   const color = getParticipantColor(index);
@@ -166,59 +170,96 @@ function ParticipantCard({
         </div>
       </div>
 
-      {hasItems ? (
-        <>
-          <button
-            type="button"
-            onClick={() => setExpanded((prev) => !prev)}
-            aria-expanded={expanded}
-            className="receipt-divider mt-2.5 flex w-full items-center justify-between pt-2 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            <span>
-              {expanded ? "Hide" : "See"} {person.items.length}{" "}
-              {person.items.length === 1 ? "item" : "items"}
-            </span>
-            {expanded ? (
-              <ChevronUp className="size-3.5" aria-hidden="true" />
-            ) : (
-              <ChevronDown className="size-3.5" aria-hidden="true" />
-            )}
-          </button>
-
-          {expanded ? (
-            <ul className="mt-2 space-y-1.5 pb-0.5 text-[12.5px]">
-              {person.items.map((share, idx) => (
-                <li
-                  key={`${share.item_id}-${idx}`}
-                  className="flex items-baseline justify-between gap-2 text-muted-foreground"
-                >
-                  <span className="min-w-0 truncate">
-                    {share.name}
-                    {share.weight > 1 ? ` (${share.weight}×)` : ""}
-                  </span>
-                  <Money
-                    amountMinor={share.share_minor}
-                    currency={currency}
-                    variant="compact"
-                    className="shrink-0 font-semibold text-foreground"
-                  />
-                </li>
-              ))}
-              {person.adjustments_minor !== 0 ? (
-                <li className="flex items-baseline justify-between gap-2 text-muted-foreground">
-                  <span>Charges / discounts</span>
-                  <Money
-                    amountMinor={person.adjustments_minor}
-                    currency={currency}
-                    variant="compact"
-                    signed
-                    className="shrink-0 font-semibold text-foreground"
-                  />
-                </li>
-              ) : null}
-            </ul>
+      {hasItems || person.paid_amount_minor !== null || action ? (
+        <div className="receipt-divider mt-2.5 space-y-2 pt-2">
+          {drift !== null && drift !== 0 && person.paid_amount_minor !== null ? (
+            <p className="tabular-money text-[11.5px] font-medium text-muted-foreground">
+              Paid{" "}
+              <Money
+                amountMinor={person.paid_amount_minor}
+                currency={currency}
+                variant="compact"
+                className="text-foreground"
+              />{" "}
+              · Now{" "}
+              <Money
+                amountMinor={person.total_minor}
+                currency={currency}
+                variant="compact"
+                className="text-foreground"
+              />{" "}
+              ·{" "}
+              <Money
+                amountMinor={drift}
+                currency={currency}
+                variant="compact"
+                signed
+                className={
+                  drift > 0
+                    ? "font-semibold text-[var(--status-danger-fg)]"
+                    : "font-semibold text-[var(--status-credit-fg)]"
+                }
+              />
+            </p>
           ) : null}
-        </>
+
+          {action ? <div>{action}</div> : null}
+
+          {hasItems ? (
+            <>
+              <button
+                type="button"
+                onClick={() => setExpanded((prev) => !prev)}
+                aria-expanded={expanded}
+                className="flex w-full items-center justify-between text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                <span>
+                  {expanded ? "Hide" : "See"} {person.items.length}{" "}
+                  {person.items.length === 1 ? "item" : "items"}
+                </span>
+                {expanded ? (
+                  <ChevronUp className="size-3.5" aria-hidden="true" />
+                ) : (
+                  <ChevronDown className="size-3.5" aria-hidden="true" />
+                )}
+              </button>
+
+              {expanded ? (
+                <ul className="space-y-1.5 pb-0.5 text-[12.5px]">
+                  {person.items.map((share, idx) => (
+                    <li
+                      key={`${share.item_id}-${idx}`}
+                      className="flex items-baseline justify-between gap-2 text-muted-foreground"
+                    >
+                      <span className="min-w-0 truncate">
+                        {share.name}
+                        {share.weight > 1 ? ` (${share.weight}×)` : ""}
+                      </span>
+                      <Money
+                        amountMinor={share.share_minor}
+                        currency={currency}
+                        variant="compact"
+                        className="shrink-0 font-semibold text-foreground"
+                      />
+                    </li>
+                  ))}
+                  {person.adjustments_minor !== 0 ? (
+                    <li className="flex items-baseline justify-between gap-2 text-muted-foreground">
+                      <span>Charges / discounts</span>
+                      <Money
+                        amountMinor={person.adjustments_minor}
+                        currency={currency}
+                        variant="compact"
+                        signed
+                        className="shrink-0 font-semibold text-foreground"
+                      />
+                    </li>
+                  ) : null}
+                </ul>
+              ) : null}
+            </>
+          ) : null}
+        </div>
       ) : null}
     </div>
   );
@@ -233,9 +274,12 @@ export function SplitBreakdown({
   isUpdating = false,
   pulseKey = 0,
   className,
+  renderParticipantAction,
+  copyWarningMessage,
 }: SplitBreakdownProps) {
   const [showChatPreview, setShowChatPreview] = useState(false);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
+  const [confirmingCopy, setConfirmingCopy] = useState(false);
 
   const hasUnassigned =
     split.unassigned.total_minor !== 0 || split.unassigned.items.length > 0;
@@ -259,14 +303,23 @@ export function SplitBreakdown({
     split,
   });
 
-  const handleCopy = async () => {
+  const doCopy = async () => {
     try {
       await navigator.clipboard.writeText(chatText);
       setCopyState("copied");
+      setConfirmingCopy(false);
     } catch {
       setCopyState("error");
     }
     setTimeout(() => setCopyState("idle"), 1800);
+  };
+
+  const handleCopy = () => {
+    if (copyWarningMessage && !confirmingCopy) {
+      setConfirmingCopy(true);
+      return;
+    }
+    void doCopy();
   };
 
   return (
@@ -350,17 +403,39 @@ export function SplitBreakdown({
           <pre className="whitespace-pre-wrap rounded-[14px_14px_14px_4px] bg-muted px-3.5 py-3 font-sans text-[12.5px] leading-relaxed text-foreground">
             {chatText}
           </pre>
-          <button
-            type="button"
-            onClick={() => void handleCopy()}
-            className="mt-2.5 inline-flex min-h-10 w-full items-center justify-center rounded-full bg-primary px-4 text-[13px] font-semibold text-primary-foreground transition-colors hover:bg-[var(--primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            {copyState === "copied"
-              ? "Copied!"
-              : copyState === "error"
-                ? "Couldn't copy"
-                : "Copy to clipboard"}
-          </button>
+          {confirmingCopy && copyWarningMessage ? (
+            <div className="mt-2.5 space-y-2 rounded-[14px] border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] p-3 text-xs text-[var(--status-warn-fg)]">
+              <p>{copyWarningMessage}</p>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => void doCopy()}
+                  className="inline-flex min-h-9 flex-1 items-center justify-center rounded-full bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-[var(--primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  Copy anyway
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmingCopy(false)}
+                  className="inline-flex min-h-9 flex-1 items-center justify-center rounded-full border border-[var(--status-warn-border)] bg-white px-3 text-xs font-semibold text-[var(--status-warn-fg)] hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  Keep editing
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="mt-2.5 inline-flex min-h-10 w-full items-center justify-center rounded-full bg-primary px-4 text-[13px] font-semibold text-primary-foreground transition-colors hover:bg-[var(--primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              {copyState === "copied"
+                ? "Copied!"
+                : copyState === "error"
+                  ? "Couldn't copy"
+                  : "Copy to clipboard"}
+            </button>
+          )}
         </div>
       ) : null}
 
@@ -406,6 +481,7 @@ export function SplitBreakdown({
             index={index}
             currency={currency}
             pulseKey={pulseKey}
+            action={renderParticipantAction?.(person, index)}
           />
         ))
       )}

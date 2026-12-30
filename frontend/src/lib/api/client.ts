@@ -17,7 +17,14 @@ export type SplitResult = ApiSchemas["SplitResult"];
 export type ParticipantSplit = ApiSchemas["ParticipantSplit"];
 export type UnassignedSplit = ApiSchemas["UnassignedSplit"];
 export type ProfileResponse = ApiSchemas["ProfileResponse"];
+export type ProfileUpdateRequest = ApiSchemas["ProfileUpdateRequest"];
 export type ReceiptScanResponse = ApiSchemas["ReceiptScanResponse"];
+export type BillSummaryResponse = ApiSchemas["BillSummaryResponse"];
+export type BillDetailResponse = ApiSchemas["BillDetailResponse"];
+export type BillWriteRequest = ApiSchemas["BillWriteRequest"];
+export type BillParticipantWrite = ApiSchemas["BillParticipantWrite"];
+export type SharingResponse = ApiSchemas["SharingResponse"];
+export type PublicBillResponse = ApiSchemas["PublicBillResponse"];
 
 interface ApiErrorEnvelope {
   error?: {

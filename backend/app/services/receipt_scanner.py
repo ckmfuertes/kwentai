@@ -34,6 +34,8 @@ Rules:
 - Set is_receipt to false if the image is not a purchase receipt or invoice.
 - Express all monetary values as integer minor units (multiply decimal amounts
   by 100; never use floats).
+- Put the combined line total for the whole row (not unit price) in
+  line_total_minor.
 - Put VAT-inclusive tax strictly in included_tax_minor (informational only);
   never duplicate it in adjustments.
 - Put printed additive charges (service charge, additive tax, delivery fee) in

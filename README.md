@@ -6,7 +6,7 @@ See [SPEC.md](SPEC.md), [AGENTS.md](AGENTS.md), [TASKS.md](TASKS.md), [PRODUCT.m
 
 ## Current Status
 
-**Slices 1–7 complete** (next: Slice 8 — Unified Bill Workspace, Image Compression, Sharing, `/s/[slug]` & Deploy Verification):
+**Slices 1–8 code complete** (manual Supabase/Render/Vercel deploy runbook check remaining in `TASKS.md`):
 
 - **Slice 1:** Monorepo scaffold, FastAPI `/healthz` skeleton with standard error envelopes and production config guardrails, local `postgres:16-alpine` via Docker Compose, multi-stage Dockerfile, and CI workflow.
 - **Slice 2:** Pure integer minor-unit receipt math engine (`splitter.py`, `schemas/split.py`) with sign-aware Largest Remainder rounding, reconciliation, and paid-drift unit tests.
@@ -15,6 +15,7 @@ See [SPEC.md](SPEC.md), [AGENTS.md](AGENTS.md), [TASKS.md](TASKS.md), [PRODUCT.m
 - **Slice 5:** Atomic bills CRUD with `client_id` wiring, in-place participant reordering, paid-state preservation & balance drift, BOLA ownership checks (`get_owned_bill`), payment toggle & sharing endpoints, privacy-safe `GET /api/v1/share/{slug}`, stateless `POST /api/v1/split/preview`, curated `GET /api/v1/demo/bills`, and Postgres-backed integration tests.
 - **Slice 6:** Stateless `POST /api/v1/receipts/scan` with `<= 5 MB` & JPEG/PNG/WebP magic-byte upload guards, two-tier UTC daily scan quotas (`DAILY_SCAN_LIMIT` / `GLOBAL_DAILY_SCAN_LIMIT`, excluding `upstream_error`), single `google-genai` structured extraction (`receipt_scanner.py`) with `429/503` fallback retry and 25s timeout, reconciliation summary reuse, and offline mocked tests (`tests/test_receipts_api.py`).
 - **Slice 7:** Offline OpenAPI export (`scripts/export_openapi.py` -> `openapi.json`), generated TypeScript client (`openapi-typescript` + `openapi-fetch` with Bearer JWT middleware and scan retry wrapper), Next.js App Router frontend with Luminous Fintech landing & embedded live receipt splitter on `/`, Supabase Auth `/login` with pending/disabled holding screens, route-scoped neutral loading skeletons, branded 404, and manifest-only PWA icons.
+- **Slice 8:** Authenticated `/bills` list with Profile Settings modal, client-side Canvas receipt image compressor (`image-compress.ts`, `<=1600px` JPEG `<1 MB` kept in memory across retries), unified `/bills/new` & `/bills/[id]` workspace (snap/upload or manual add, OCR warnings, inline assign & edit tabs, debounced `POST /api/v1/split/preview` with `AbortController`, Paid toggles, balance drift, Messenger/Viber copy warning, share link toggle/rotate with soft confirmation, delete confirmation, sticky `MobileTotalBar`), and public read-only `/s/[slug]` page. Cloud deploy runbook check remains manual.
 
 ## Repository Layout
 
@@ -86,14 +87,16 @@ kwentai/
 │   ├── src/
 │   │   ├── app/
 │   │   │   ├── (home)/           # / landing + embedded live receipt demo + loading.tsx
+│   │   │   ├── bills/            # /bills list, /bills/new, /bills/[id] + loading.tsx
 │   │   │   ├── login/            # /login + pending/disabled states + loading.tsx
+│   │   │   ├── s/[slug]/         # Public read-only shared bill view + loading.tsx
 │   │   │   ├── favicon.ico
 │   │   │   ├── globals.css
 │   │   │   ├── layout.tsx
 │   │   │   ├── manifest.ts       # Manifest-only PWA config
 │   │   │   └── not-found.tsx
 │   │   ├── components/           # Feature components + ui/ Shadcn primitives
-│   │   └── lib/                  # api/, supabase/, money.ts, summary.ts, participant-colors.ts
+│   │   └── lib/                  # api/, supabase/, image-compress.ts, money.ts, summary.ts, participant-colors.ts
 │   ├── .env.example
 │   ├── components.json
 │   ├── next.config.ts
