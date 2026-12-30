@@ -7,6 +7,7 @@ from typing import Any
 
 import httpx
 import pytest
+from pydantic import SecretStr
 from sqlalchemy import func, select
 
 from app.api.v1.receipts import get_receipt_extractor
@@ -83,7 +84,7 @@ def _configure_scanner_app(
         ENVIRONMENT="test",
         SUPABASE_URL=TEST_SUPABASE_URL,
         DEV_AUTO_PROVISION_ACTIVE_PROFILE=False,
-        GEMINI_API_KEY="test-api-key",
+        GEMINI_API_KEY=SecretStr("test-api-key"),
         GEMINI_PRIMARY_MODEL=PRIMARY_MODEL,
         GEMINI_FALLBACK_MODEL=FALLBACK_MODEL,
         DAILY_SCAN_LIMIT=daily_limit,

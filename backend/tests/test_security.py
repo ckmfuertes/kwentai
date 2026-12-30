@@ -61,6 +61,7 @@ def _build_test_app(
     session: FakeProfileSession,
     *,
     dev_auto_provision: bool = False,
+    refresh_cooldown_seconds: float = 30.0,
 ) -> FastAPI:
     app = create_app(
         Settings(
@@ -69,7 +70,10 @@ def _build_test_app(
             DEV_AUTO_PROVISION_ACTIVE_PROFILE=dev_auto_provision,
         )
     )
-    app.state.jwks_cache = JWKSCache(transport=httpx.MockTransport(jwks_handler))
+    app.state.jwks_cache = JWKSCache(
+        refresh_cooldown_seconds=refresh_cooldown_seconds,
+        transport=httpx.MockTransport(jwks_handler),
+    )
 
     async def override_db_session() -> Any:
         yield session
@@ -259,7 +263,11 @@ async def test_unknown_kid_triggers_single_refresh_for_key_rotation(
         return httpx.Response(200, json={"keys": keys})
 
     profile = _make_profile()
-    app = _build_test_app(handler, FakeProfileSession([profile]))
+    app = _build_test_app(
+        handler,
+        FakeProfileSession([profile]),
+        refresh_cooldown_seconds=0.0,
+    )
     token_old = make_jwt(rsa_keypair, sub=profile.id)
     token_new = make_jwt(rotated_keypair, sub=profile.id)
     token_missing = make_jwt(rotated_keypair, sub=profile.id, kid="missing-kid")
@@ -276,6 +284,37 @@ async def test_unknown_kid_triggers_single_refresh_for_key_rotation(
     assert r2.status_code == 200
     assert r3.status_code == 401
     assert fetch_count == 3
+
+
+async def test_unknown_kid_respects_refresh_cooldown(rsa_keypair: RSAKeyPair) -> None:
+    fetch_count = 0
+
+    def handler(_request: httpx.Request) -> httpx.Response:
+        nonlocal fetch_count
+        fetch_count += 1
+        return httpx.Response(200, json={"keys": [rsa_keypair.public_jwk]})
+
+    profile = _make_profile()
+    app = _build_test_app(
+        handler,
+        FakeProfileSession([profile]),
+        refresh_cooldown_seconds=30.0,
+    )
+    token_valid = make_jwt(rsa_keypair, sub=profile.id)
+    token_fake_kid = make_jwt(rsa_keypair, sub=profile.id, kid="forged-kid")
+
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app),
+        base_url="http://test",
+    ) as client:
+        r1 = await client.get("/api/v1/me", headers={"Authorization": f"Bearer {token_valid}"})
+        r2 = await client.get("/api/v1/me", headers={"Authorization": f"Bearer {token_fake_kid}"})
+        r3 = await client.get("/api/v1/me", headers={"Authorization": f"Bearer {token_fake_kid}"})
+
+    assert r1.status_code == 200
+    assert r2.status_code == 401
+    assert r3.status_code == 401
+    assert fetch_count == 1
 
 
 async def test_unsupported_algorithm_hs256_returns_401(rsa_keypair: RSAKeyPair) -> None:

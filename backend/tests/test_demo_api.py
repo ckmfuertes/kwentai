@@ -57,3 +57,17 @@ async def test_split_preview_rejects_invalid_references() -> None:
         )
     assert resp.status_code == 422
     assert resp.json()["error"]["code"] == "validation_error"
+
+
+async def test_split_preview_rejects_oversized_payload() -> None:
+    async with httpx.AsyncClient(transport=_make_app(), base_url="http://test") as client:
+        resp = await client.post(
+            "/api/v1/split/preview",
+            json={
+                "participants": [{"client_id": f"p{i}", "name": f"P{i}"} for i in range(101)],
+                "items": [],
+                "adjustments": [],
+            },
+        )
+    assert resp.status_code == 422
+    assert resp.json()["error"]["code"] == "validation_error"

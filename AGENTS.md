@@ -31,7 +31,7 @@ kwentai/
 │   │   │   ├── bills.py             # Bill persistence, reconciliation, drift, sharing
 │   │   │   ├── receipt_scanner.py   # Sole google-genai integration + upload guards
 │   │   │   └── demo.py              # Static curated demo bills
-│   │   └── main.py                  # FastAPI factory, CORS, /healthz, lifespan
+│   │   └── main.py                  # FastAPI factory, CORS, /healthz
 │   ├── scripts/
 │   │   └── export_openapi.py        # Offline OpenAPI JSON export for frontend codegen
 │   ├── supabase/
@@ -65,10 +65,10 @@ kwentai/
 │   │   │   │   ├── loading.tsx      # Route-scoped neutral skeleton
 │   │   │   │   └── page.tsx         # /login (+ Pending / Disabled state)
 │   │   │   ├── bills/
-│   │   │   │   ├── page.tsx         # /bills (+ Profile modal, Slice 8)
-│   │   │   │   ├── new/page.tsx     # /bills/new (Slice 8)
-│   │   │   │   └── [id]/page.tsx    # /bills/[id] (Slice 8)
-│   │   │   └── s/[slug]/page.tsx    # /s/[slug] (Slice 8)
+│   │   │   │   ├── page.tsx         # /bills (+ Profile modal)
+│   │   │   │   ├── new/page.tsx     # /bills/new
+│   │   │   │   └── [id]/page.tsx    # /bills/[id]
+│   │   │   └── s/[slug]/page.tsx    # /s/[slug]
 │   │   ├── components/              # kebab-case UI & feature components
 │   │   │   └── ui/                  # Shadcn/ui primitives
 │   │   └── lib/
@@ -77,16 +77,21 @@ kwentai/
 │   │       │   └── client.ts        # openapi-fetch client + auth header + retry wrapper
 │   │       ├── supabase/
 │   │       │   └── client.ts        # Browser Supabase auth helper
-│   │       ├── image-compress.ts    # Canvas resize/compress (<=1600px, JPEG ~0.8, Slice 8)
+│   │       ├── image-compress.ts    # Canvas resize/compress (<=1600px, JPEG ~0.8)
 │   │       ├── money.ts             # Display formatting ONLY (no split math)
 │   │       ├── participant-colors.ts # Deterministic chip/avatar colors + title cleanup
 │   │       └── summary.ts           # Messenger/chat-ready text formatter
 │   └── package.json
-├── docker-compose.yml               # Local postgres:16-alpine (+ optional backend)
+├── docs/
+│   ├── SPEC.md                      # Domain math, schema, API contracts & edge cases
+│   ├── DESIGN.md                    # Luminous Fintech tokens & component inventory
+│   ├── PRODUCT.md                   # Product principles & brand voice
+│   ├── TASKS.md                     # Implementation plan & deploy checklist
+│   └── v2.md                        # Post-MVP backlog & scaling notes
+├── docker-compose.yml               # Local postgres:16-alpine
 ├── .github/workflows/ci.yml         # Free-tier CI: ruff, pyright, pytest, tsc, lint, build
-├── SPEC.md
 ├── AGENTS.md
-└── TASKS.md
+└── LICENSE
 ```
 
 ---

@@ -34,6 +34,8 @@ Rules:
 - Set is_receipt to false if the image is not a purchase receipt or invoice.
 - Express all monetary values as integer minor units (multiply decimal amounts
   by 100; never use floats).
+- Put the combined line total for the whole row (not unit price) in
+  line_total_minor.
 - Put VAT-inclusive tax strictly in included_tax_minor (informational only);
   never duplicate it in adjustments.
 - Put printed additive charges (service charge, additive tax, delivery fee) in
@@ -154,7 +156,7 @@ class GoogleGenAIReceiptExtractor:
 
 
 def build_receipt_extractor(settings: Settings) -> ReceiptExtractor:
-    return GoogleGenAIReceiptExtractor(settings.GEMINI_API_KEY)
+    return GoogleGenAIReceiptExtractor(settings.GEMINI_API_KEY.get_secret_value())
 
 
 def detect_image_mime_type(data: bytes) -> str | None:

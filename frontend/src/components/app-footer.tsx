@@ -1,9 +1,17 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { BrandMark } from "@/components/brand-mark";
 
 const GITHUB_URL = "https://github.com/ckmfuertes/kwentai";
 
 export function AppFooter() {
+  const pathname = usePathname();
+  if (pathname?.startsWith("/bills")) {
+    return null;
+  }
+
   return (
     <footer className="bg-gradient-to-br from-[#0b4f44] to-[#07322b] px-5 py-6 text-white">
       <div className="mx-auto flex w-full max-w-[1120px] flex-wrap items-center justify-between gap-4">

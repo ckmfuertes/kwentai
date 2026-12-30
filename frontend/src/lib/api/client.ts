@@ -17,7 +17,14 @@ export type SplitResult = ApiSchemas["SplitResult"];
 export type ParticipantSplit = ApiSchemas["ParticipantSplit"];
 export type UnassignedSplit = ApiSchemas["UnassignedSplit"];
 export type ProfileResponse = ApiSchemas["ProfileResponse"];
+export type ProfileUpdateRequest = ApiSchemas["ProfileUpdateRequest"];
 export type ReceiptScanResponse = ApiSchemas["ReceiptScanResponse"];
+export type BillSummaryResponse = ApiSchemas["BillSummaryResponse"];
+export type BillDetailResponse = ApiSchemas["BillDetailResponse"];
+export type BillWriteRequest = ApiSchemas["BillWriteRequest"];
+export type BillParticipantWrite = ApiSchemas["BillParticipantWrite"];
+export type SharingResponse = ApiSchemas["SharingResponse"];
+export type PublicBillResponse = ApiSchemas["PublicBillResponse"];
 
 interface ApiErrorEnvelope {
   error?: {
@@ -96,10 +103,10 @@ export async function scanReceiptWithRetry(
   file: File | Blob,
   options?: { signal?: AbortSignal; filename?: string },
 ): Promise<ScanReceiptResult | ScanReceiptError> {
-  const token = typeof window !== "undefined" ? await getAccessToken() : null;
   const maxAttempts = 2;
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const token = typeof window !== "undefined" ? await getAccessToken() : null;
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), SCAN_TIMEOUT_MS);
 

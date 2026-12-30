@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import httpx
 import pytest
 
@@ -40,7 +42,8 @@ def test_production_rejects_dev_auto_provision() -> None:
         Settings(ENVIRONMENT="production", DEV_AUTO_PROVISION_ACTIVE_PROFILE=True)
 
 
-def test_settings_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_settings_defaults(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.chdir(tmp_path)
     for key in (
         "ENVIRONMENT",
         "DAILY_SCAN_LIMIT",

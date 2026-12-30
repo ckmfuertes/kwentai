@@ -63,7 +63,7 @@ class BillItemWrite(BaseModel):
     name: str = Field(min_length=1, max_length=200)
     quantity: StrictInt = Field(default=1, ge=1, le=_INT32_MAX)
     line_total_minor: StrictInt = Field(ge=0, le=_INT64_MAX)
-    allocations: list[BillAllocationWrite] = Field(default_factory=list)
+    allocations: list[BillAllocationWrite] = Field(default_factory=list, max_length=100)
 
     _normalize_name = field_validator("name")(_strip_required)
 
@@ -117,9 +117,9 @@ class BillWriteRequest(BaseModel):
     printed_total_minor: StrictInt | None = Field(default=None, ge=_INT64_MIN, le=_INT64_MAX)
     payment_note: str | None = Field(default=None, max_length=500)
     paid_by_client_id: str | None = None
-    participants: list[BillParticipantWrite] = Field(default_factory=list)
-    items: list[BillItemWrite] = Field(default_factory=list)
-    adjustments: list[BillAdjustmentWrite] = Field(default_factory=list)
+    participants: list[BillParticipantWrite] = Field(default_factory=list, max_length=100)
+    items: list[BillItemWrite] = Field(default_factory=list, max_length=500)
+    adjustments: list[BillAdjustmentWrite] = Field(default_factory=list, max_length=50)
 
     _normalize_title = field_validator("title")(_strip_required)
     _normalize_payment_note = field_validator("payment_note")(_strip_optional)
@@ -142,9 +142,9 @@ class BillWriteRequest(BaseModel):
 class SplitPreviewRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    participants: list[SplitPreviewParticipant] = Field(default_factory=list)
-    items: list[BillItemWrite] = Field(default_factory=list)
-    adjustments: list[BillAdjustmentWrite] = Field(default_factory=list)
+    participants: list[SplitPreviewParticipant] = Field(default_factory=list, max_length=100)
+    items: list[BillItemWrite] = Field(default_factory=list, max_length=500)
+    adjustments: list[BillAdjustmentWrite] = Field(default_factory=list, max_length=50)
     paid_by_client_id: str | None = None
     included_tax_minor: StrictInt | None = Field(default=None, ge=_INT64_MIN, le=_INT64_MAX)
     printed_total_minor: StrictInt | None = Field(default=None, ge=_INT64_MIN, le=_INT64_MAX)

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ChevronUp } from "lucide-react";
 import { Money } from "@/components/money";
 import { SplitBreakdown } from "@/components/split-breakdown";
@@ -12,7 +12,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import type { SplitResult } from "@/lib/api/client";
+import type { ParticipantSplit, SplitResult } from "@/lib/api/client";
 import type { Currency } from "@/lib/money";
 import { cn } from "cn";
 
@@ -23,6 +23,8 @@ interface MobileTotalBarProps {
   billDate?: string | null;
   paymentNote?: string | null;
   isUpdating?: boolean;
+  renderParticipantAction?: (person: ParticipantSplit, index: number) => ReactNode;
+  copyWarningMessage?: string | null;
 }
 
 /**
@@ -36,6 +38,8 @@ export function MobileTotalBar({
   billDate,
   paymentNote,
   isUpdating = false,
+  renderParticipantAction,
+  copyWarningMessage,
 }: MobileTotalBarProps) {
   const [open, setOpen] = useState(false);
 
@@ -116,6 +120,8 @@ export function MobileTotalBar({
                 billDate={billDate}
                 paymentNote={paymentNote}
                 isUpdating={isUpdating}
+                renderParticipantAction={renderParticipantAction}
+                copyWarningMessage={copyWarningMessage}
               />
             </div>
           </SheetContent>
