@@ -2,11 +2,11 @@
 
 Mobile-first receipt and group bill splitter built with **FastAPI**, **PostgreSQL**, **Supabase Auth**, **Google Gemini**, and **Next.js**.
 
-See [SPEC.md](SPEC.md), [AGENTS.md](AGENTS.md), and [TASKS.md](TASKS.md) for the full specification, architecture rules, and implementation plan.
+See [SPEC.md](SPEC.md), [AGENTS.md](AGENTS.md), [TASKS.md](TASKS.md), [PRODUCT.md](PRODUCT.md), and [DESIGN.md](DESIGN.md) for the specification, architecture rules, implementation plan, and visual system.
 
 ## Current Status
 
-**Slices 1–6 complete** (next: Slice 7 — Frontend Shell, OpenAPI Client, Auth/Pending Flow, PWA & Demo Mode):
+**Slices 1–7 complete** (next: Slice 8 — Unified Bill Workspace, Image Compression, Sharing, `/s/[slug]` & Deploy Verification):
 
 - **Slice 1:** Monorepo scaffold, FastAPI `/healthz` skeleton with standard error envelopes and production config guardrails, local `postgres:16-alpine` via Docker Compose, multi-stage Dockerfile, and CI workflow.
 - **Slice 2:** Pure integer minor-unit receipt math engine (`splitter.py`, `schemas/split.py`) with sign-aware Largest Remainder rounding, reconciliation, and paid-drift unit tests.
@@ -14,6 +14,7 @@ See [SPEC.md](SPEC.md), [AGENTS.md](AGENTS.md), and [TASKS.md](TASKS.md) for the
 - **Slice 4:** Async JWKS JWT verification (`core/security.py`) with TTL cache and key-rotation refresh, access-control dependencies (`api/deps.py`) with `pending`/`active`/`disabled` gating and dev auto-provisioning, `/api/v1/me` (`GET`/`PATCH`), and offline RSA-signed tests (`tests/conftest.py`, `tests/test_security.py`).
 - **Slice 5:** Atomic bills CRUD with `client_id` wiring, in-place participant reordering, paid-state preservation & balance drift, BOLA ownership checks (`get_owned_bill`), payment toggle & sharing endpoints, privacy-safe `GET /api/v1/share/{slug}`, stateless `POST /api/v1/split/preview`, curated `GET /api/v1/demo/bills`, and Postgres-backed integration tests.
 - **Slice 6:** Stateless `POST /api/v1/receipts/scan` with `<= 5 MB` & JPEG/PNG/WebP magic-byte upload guards, two-tier UTC daily scan quotas (`DAILY_SCAN_LIMIT` / `GLOBAL_DAILY_SCAN_LIMIT`, excluding `upstream_error`), single `google-genai` structured extraction (`receipt_scanner.py`) with `429/503` fallback retry and 25s timeout, reconciliation summary reuse, and offline mocked tests (`tests/test_receipts_api.py`).
+- **Slice 7:** Offline OpenAPI export (`scripts/export_openapi.py` -> `openapi.json`), generated TypeScript client (`openapi-typescript` + `openapi-fetch` with Bearer JWT middleware and scan retry wrapper), Next.js App Router frontend with Luminous Fintech landing & embedded live receipt splitter on `/`, Supabase Auth `/login` with pending/disabled holding screens, route-scoped neutral loading skeletons, branded 404, and manifest-only PWA icons.
 
 ## Repository Layout
 
@@ -59,6 +60,8 @@ kwentai/
 │   │   │   ├── receipt_scanner.py # Sole google-genai integration + upload guards & quotas
 │   │   │   └── splitter.py       # Pure receipt math engine
 │   │   └── main.py               # FastAPI factory, CORS, /api/v1, GET /healthz
+│   ├── scripts/
+│   │   └── export_openapi.py     # Offline OpenAPI JSON export for frontend codegen
 │   ├── supabase/
 │   │   └── bootstrap.sql         # Supabase-only auth.users trigger + RLS + backfill
 │   ├── tests/
@@ -75,11 +78,32 @@ kwentai/
 │   ├── .python-version           # Python 3.14
 │   ├── alembic.ini
 │   ├── Dockerfile                # Multi-stage uv build, non-root, PORT env
+│   ├── openapi.json              # Exported OpenAPI schema for frontend codegen
 │   ├── pyproject.toml
 │   └── uv.lock
+├── frontend/
+│   ├── public/icons/             # 192x192 & 512x512 PWA icons
+│   ├── src/
+│   │   ├── app/
+│   │   │   ├── (home)/           # / landing + embedded live receipt demo + loading.tsx
+│   │   │   ├── login/            # /login + pending/disabled states + loading.tsx
+│   │   │   ├── favicon.ico
+│   │   │   ├── globals.css
+│   │   │   ├── layout.tsx
+│   │   │   ├── manifest.ts       # Manifest-only PWA config
+│   │   │   └── not-found.tsx
+│   │   ├── components/           # Feature components + ui/ Shadcn primitives
+│   │   └── lib/                  # api/, supabase/, money.ts, summary.ts, participant-colors.ts
+│   ├── .env.example
+│   ├── components.json
+│   ├── next.config.ts
+│   ├── package.json
+│   └── tsconfig.json
 ├── .github/workflows/ci.yml
 ├── docker-compose.yml            # Local postgres:16-alpine with healthcheck
 ├── AGENTS.md
+├── DESIGN.md
+├── PRODUCT.md
 ├── SPEC.md
 └── TASKS.md
 ```
@@ -102,13 +126,26 @@ uv run uvicorn app.main:app --reload --port 8000
 
 Health check: `GET http://localhost:8000/healthz` -> `{"status": "ok"}`.
 
+```powershell
+# 4. Configure and run the frontend (in a second terminal)
+Copy-Item frontend\.env.example frontend\.env
+cd frontend
+npm ci
+npm run dev
+```
+
 For Supabase deployment (after `alembic upgrade head`), run `backend/supabase/bootstrap.sql` once in the Supabase SQL Editor.
 
 ## Verification Commands
 
 ```powershell
+# Backend
 docker compose up -d db
 cd backend; uv run alembic upgrade head; uv run alembic downgrade base; uv run alembic upgrade head
 cd backend; uv run ruff check .; uv run ruff format --check .; uv run pyright; uv run pytest -v
 docker build -t kwentai-backend ./backend
+
+# OpenAPI codegen & frontend
+cd backend; uv run python scripts/export_openapi.py
+cd frontend; npm run gen:api; npx tsc --noEmit; npm run lint; npm run build
 ```

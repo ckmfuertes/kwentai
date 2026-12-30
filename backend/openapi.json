@@ -1,0 +1,2161 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "KwentAI API",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/me": {
+      "get": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Get Me",
+        "operationId": "get_me_api_v1_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Update Me",
+        "operationId": "update_me_api_v1_me_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/bills": {
+      "get": {
+        "tags": [
+          "bills"
+        ],
+        "summary": "List Bills",
+        "operationId": "list_bills_api_v1_bills_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BillSummaryResponse"
+                  },
+                  "type": "array",
+                  "title": "Response List Bills Api V1 Bills Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "bills"
+        ],
+        "summary": "Create Bill",
+        "operationId": "create_bill_api_v1_bills_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillWriteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillDetailResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/bills/{bill_id}": {
+      "get": {
+        "tags": [
+          "bills"
+        ],
+        "summary": "Get Bill",
+        "operationId": "get_bill_api_v1_bills__bill_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bill_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Bill Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillDetailResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "bills"
+        ],
+        "summary": "Update Bill",
+        "operationId": "update_bill_api_v1_bills__bill_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bill_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Bill Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillWriteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillDetailResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "bills"
+        ],
+        "summary": "Delete Bill",
+        "operationId": "delete_bill_api_v1_bills__bill_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bill_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Bill Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bills/{bill_id}/participants/{participant_id}/payment": {
+      "patch": {
+        "tags": [
+          "bills"
+        ],
+        "summary": "Toggle Participant Payment",
+        "operationId": "toggle_participant_payment_api_v1_bills__bill_id__participants__participant_id__payment_patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "participant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Participant Id"
+            }
+          },
+          {
+            "name": "bill_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Bill Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentToggleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillDetailResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bills/{bill_id}/sharing": {
+      "patch": {
+        "tags": [
+          "bills"
+        ],
+        "summary": "Update Bill Sharing",
+        "operationId": "update_bill_sharing_api_v1_bills__bill_id__sharing_patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bill_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Bill Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SharingUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharingResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/receipts/scan": {
+      "post": {
+        "tags": [
+          "receipts"
+        ],
+        "summary": "Scan Receipt Endpoint",
+        "operationId": "scan_receipt_endpoint_api_v1_receipts_scan_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_scan_receipt_endpoint_api_v1_receipts_scan_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptScanResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/share/{slug}": {
+      "get": {
+        "tags": [
+          "share"
+        ],
+        "summary": "Get Shared Bill",
+        "operationId": "get_shared_bill_api_v1_share__slug__get",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicBillResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/split/preview": {
+      "post": {
+        "tags": [
+          "split"
+        ],
+        "summary": "Preview Split",
+        "operationId": "preview_split_api_v1_split_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SplitPreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SplitResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demo/bills": {
+      "get": {
+        "tags": [
+          "demo"
+        ],
+        "summary": "List Demo Bills",
+        "operationId": "list_demo_bills_api_v1_demo_bills_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DemoBill"
+                  },
+                  "type": "array",
+                  "title": "Response List Demo Bills Api V1 Demo Bills Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/healthz": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Healthz",
+        "operationId": "healthz_healthz_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Healthz Healthz Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BillAdjustmentResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "amount_minor": {
+            "type": "integer",
+            "title": "Amount Minor"
+          },
+          "distribution": {
+            "type": "string",
+            "enum": [
+              "proportional",
+              "equal"
+            ],
+            "title": "Distribution"
+          },
+          "sort_order": {
+            "type": "integer",
+            "title": "Sort Order"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "amount_minor",
+          "distribution",
+          "sort_order"
+        ],
+        "title": "BillAdjustmentResponse"
+      },
+      "BillAdjustmentWrite": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Label"
+          },
+          "amount_minor": {
+            "type": "integer",
+            "maximum": 9.223372036854776e+18,
+            "minimum": -9.223372036854776e+18,
+            "title": "Amount Minor"
+          },
+          "distribution": {
+            "type": "string",
+            "enum": [
+              "proportional",
+              "equal"
+            ],
+            "title": "Distribution",
+            "default": "proportional"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label",
+          "amount_minor"
+        ],
+        "title": "BillAdjustmentWrite"
+      },
+      "BillAllocationResponse": {
+        "properties": {
+          "participant_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Participant Id"
+          },
+          "weight": {
+            "type": "integer",
+            "title": "Weight"
+          }
+        },
+        "type": "object",
+        "required": [
+          "participant_id",
+          "weight"
+        ],
+        "title": "BillAllocationResponse"
+      },
+      "BillAllocationWrite": {
+        "properties": {
+          "participant_client_id": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Participant Client Id"
+          },
+          "weight": {
+            "type": "integer",
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Weight",
+            "default": 1
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "participant_client_id"
+        ],
+        "title": "BillAllocationWrite"
+      },
+      "BillDetailResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "bill_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Bill Date"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "PHP",
+              "USD",
+              "CAD",
+              "SGD",
+              "EUR"
+            ],
+            "title": "Currency"
+          },
+          "included_tax_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Included Tax Minor"
+          },
+          "printed_total_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Printed Total Minor"
+          },
+          "payment_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Note"
+          },
+          "paid_by_participant_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid By Participant Id"
+          },
+          "share_slug": {
+            "type": "string",
+            "title": "Share Slug"
+          },
+          "is_public": {
+            "type": "boolean",
+            "title": "Is Public"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "participants": {
+            "items": {
+              "$ref": "#/components/schemas/BillParticipantResponse"
+            },
+            "type": "array",
+            "title": "Participants"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BillItemResponse"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "adjustments": {
+            "items": {
+              "$ref": "#/components/schemas/BillAdjustmentResponse"
+            },
+            "type": "array",
+            "title": "Adjustments"
+          },
+          "split": {
+            "$ref": "#/components/schemas/SplitResult"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "bill_date",
+          "currency",
+          "included_tax_minor",
+          "printed_total_minor",
+          "payment_note",
+          "paid_by_participant_id",
+          "share_slug",
+          "is_public",
+          "created_at",
+          "updated_at",
+          "participants",
+          "items",
+          "adjustments",
+          "split"
+        ],
+        "title": "BillDetailResponse"
+      },
+      "BillItemResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "line_total_minor": {
+            "type": "integer",
+            "title": "Line Total Minor"
+          },
+          "sort_order": {
+            "type": "integer",
+            "title": "Sort Order"
+          },
+          "allocations": {
+            "items": {
+              "$ref": "#/components/schemas/BillAllocationResponse"
+            },
+            "type": "array",
+            "title": "Allocations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "quantity",
+          "line_total_minor",
+          "sort_order",
+          "allocations"
+        ],
+        "title": "BillItemResponse"
+      },
+      "BillItemWrite": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "quantity": {
+            "type": "integer",
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Quantity",
+            "default": 1
+          },
+          "line_total_minor": {
+            "type": "integer",
+            "maximum": 9.223372036854776e+18,
+            "minimum": 0.0,
+            "title": "Line Total Minor"
+          },
+          "allocations": {
+            "items": {
+              "$ref": "#/components/schemas/BillAllocationWrite"
+            },
+            "type": "array",
+            "title": "Allocations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "line_total_minor"
+        ],
+        "title": "BillItemWrite"
+      },
+      "BillParticipantResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "sort_order": {
+            "type": "integer",
+            "title": "Sort Order"
+          },
+          "is_paid": {
+            "type": "boolean",
+            "title": "Is Paid"
+          },
+          "paid_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid At"
+          },
+          "paid_amount_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid Amount Minor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "sort_order",
+          "is_paid",
+          "paid_at",
+          "paid_amount_minor"
+        ],
+        "title": "BillParticipantResponse"
+      },
+      "BillParticipantWrite": {
+        "properties": {
+          "client_id": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Client Id"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "client_id",
+          "name"
+        ],
+        "title": "BillParticipantWrite"
+      },
+      "BillSummaryResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "bill_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Bill Date"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "PHP",
+              "USD",
+              "CAD",
+              "SGD",
+              "EUR"
+            ],
+            "title": "Currency"
+          },
+          "computed_total_minor": {
+            "type": "integer",
+            "title": "Computed Total Minor"
+          },
+          "printed_total_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Printed Total Minor"
+          },
+          "reconciliation_delta_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reconciliation Delta Minor"
+          },
+          "unassigned_total_minor": {
+            "type": "integer",
+            "title": "Unassigned Total Minor"
+          },
+          "participant_count": {
+            "type": "integer",
+            "title": "Participant Count"
+          },
+          "paid_count": {
+            "type": "integer",
+            "title": "Paid Count"
+          },
+          "unpaid_count": {
+            "type": "integer",
+            "title": "Unpaid Count"
+          },
+          "is_public": {
+            "type": "boolean",
+            "title": "Is Public"
+          },
+          "share_slug": {
+            "type": "string",
+            "title": "Share Slug"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "bill_date",
+          "currency",
+          "computed_total_minor",
+          "printed_total_minor",
+          "reconciliation_delta_minor",
+          "unassigned_total_minor",
+          "participant_count",
+          "paid_count",
+          "unpaid_count",
+          "is_public",
+          "share_slug",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "BillSummaryResponse"
+      },
+      "BillWriteRequest": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "bill_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Bill Date"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "PHP",
+              "USD",
+              "CAD",
+              "SGD",
+              "EUR"
+            ],
+            "title": "Currency",
+            "default": "PHP"
+          },
+          "included_tax_minor": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9.223372036854776e+18,
+                "minimum": -9.223372036854776e+18
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Included Tax Minor"
+          },
+          "printed_total_minor": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9.223372036854776e+18,
+                "minimum": -9.223372036854776e+18
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Printed Total Minor"
+          },
+          "payment_note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Note"
+          },
+          "paid_by_client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid By Client Id"
+          },
+          "participants": {
+            "items": {
+              "$ref": "#/components/schemas/BillParticipantWrite"
+            },
+            "type": "array",
+            "title": "Participants"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BillItemWrite"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "adjustments": {
+            "items": {
+              "$ref": "#/components/schemas/BillAdjustmentWrite"
+            },
+            "type": "array",
+            "title": "Adjustments"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "bill_date"
+        ],
+        "title": "BillWriteRequest"
+      },
+      "Body_scan_receipt_endpoint_api_v1_receipts_scan_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_scan_receipt_endpoint_api_v1_receipts_scan_post"
+      },
+      "DemoBill": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "bill_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Bill Date"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "PHP",
+              "USD",
+              "CAD",
+              "SGD",
+              "EUR"
+            ],
+            "title": "Currency"
+          },
+          "payment_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Note"
+          },
+          "draft": {
+            "$ref": "#/components/schemas/SplitPreviewRequest"
+          },
+          "split": {
+            "$ref": "#/components/schemas/SplitResult"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slug",
+          "title",
+          "description",
+          "bill_date",
+          "currency",
+          "payment_note",
+          "draft",
+          "split"
+        ],
+        "title": "DemoBill"
+      },
+      "ExtractedAdjustment": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Label"
+          },
+          "amount_minor": {
+            "type": "integer",
+            "title": "Amount Minor"
+          },
+          "distribution": {
+            "type": "string",
+            "enum": [
+              "proportional",
+              "equal"
+            ],
+            "title": "Distribution",
+            "default": "proportional"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "amount_minor"
+        ],
+        "title": "ExtractedAdjustment"
+      },
+      "ExtractedItem": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Quantity",
+            "default": 1
+          },
+          "line_total_minor": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Line Total Minor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "line_total_minor"
+        ],
+        "title": "ExtractedItem"
+      },
+      "ExtractedReceipt": {
+        "properties": {
+          "is_receipt": {
+            "type": "boolean",
+            "title": "Is Receipt"
+          },
+          "merchant_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Merchant Name"
+          },
+          "receipt_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receipt Date"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "PHP",
+              "USD",
+              "CAD",
+              "SGD",
+              "EUR"
+            ],
+            "title": "Currency",
+            "default": "PHP"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ExtractedItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "adjustments": {
+            "items": {
+              "$ref": "#/components/schemas/ExtractedAdjustment"
+            },
+            "type": "array",
+            "title": "Adjustments"
+          },
+          "included_tax_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Included Tax Minor"
+          },
+          "printed_total_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Printed Total Minor"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "is_receipt"
+        ],
+        "title": "ExtractedReceipt"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "ParticipantItemShare": {
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "title": "Item Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "weight": {
+            "type": "integer",
+            "title": "Weight"
+          },
+          "share_minor": {
+            "type": "integer",
+            "title": "Share Minor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "item_id",
+          "name",
+          "weight",
+          "share_minor"
+        ],
+        "title": "ParticipantItemShare"
+      },
+      "ParticipantSplit": {
+        "properties": {
+          "participant_id": {
+            "type": "string",
+            "title": "Participant Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "sort_order": {
+            "type": "integer",
+            "title": "Sort Order"
+          },
+          "is_payer": {
+            "type": "boolean",
+            "title": "Is Payer"
+          },
+          "item_subtotal_minor": {
+            "type": "integer",
+            "title": "Item Subtotal Minor"
+          },
+          "adjustments_minor": {
+            "type": "integer",
+            "title": "Adjustments Minor"
+          },
+          "total_minor": {
+            "type": "integer",
+            "title": "Total Minor"
+          },
+          "owes_minor": {
+            "type": "integer",
+            "title": "Owes Minor"
+          },
+          "is_paid": {
+            "type": "boolean",
+            "title": "Is Paid"
+          },
+          "paid_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid At"
+          },
+          "paid_amount_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid Amount Minor"
+          },
+          "paid_drift_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid Drift Minor"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ParticipantItemShare"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "participant_id",
+          "name",
+          "sort_order",
+          "is_payer",
+          "item_subtotal_minor",
+          "adjustments_minor",
+          "total_minor",
+          "owes_minor",
+          "is_paid",
+          "paid_at",
+          "paid_amount_minor",
+          "paid_drift_minor",
+          "items"
+        ],
+        "title": "ParticipantSplit"
+      },
+      "PaymentToggleRequest": {
+        "properties": {
+          "is_paid": {
+            "type": "boolean",
+            "title": "Is Paid"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "is_paid"
+        ],
+        "title": "PaymentToggleRequest"
+      },
+      "ProfileResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "default_payment_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Payment Note"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "active",
+              "disabled"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "display_name",
+          "default_payment_note",
+          "status"
+        ],
+        "title": "ProfileResponse"
+      },
+      "ProfileUpdateRequest": {
+        "properties": {
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "default_payment_note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Payment Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ProfileUpdateRequest"
+      },
+      "PublicBillResponse": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "bill_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Bill Date"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "PHP",
+              "USD",
+              "CAD",
+              "SGD",
+              "EUR"
+            ],
+            "title": "Currency"
+          },
+          "payment_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Note"
+          },
+          "payer_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payer Name"
+          },
+          "split": {
+            "$ref": "#/components/schemas/SplitResult"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "bill_date",
+          "currency",
+          "payment_note",
+          "payer_name",
+          "split"
+        ],
+        "title": "PublicBillResponse"
+      },
+      "ReceiptReconciliation": {
+        "properties": {
+          "items_subtotal_minor": {
+            "type": "integer",
+            "title": "Items Subtotal Minor"
+          },
+          "adjustments_total_minor": {
+            "type": "integer",
+            "title": "Adjustments Total Minor"
+          },
+          "computed_total_minor": {
+            "type": "integer",
+            "title": "Computed Total Minor"
+          },
+          "printed_total_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Printed Total Minor"
+          },
+          "reconciliation_delta_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reconciliation Delta Minor"
+          },
+          "included_tax_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Included Tax Minor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items_subtotal_minor",
+          "adjustments_total_minor",
+          "computed_total_minor",
+          "printed_total_minor",
+          "reconciliation_delta_minor",
+          "included_tax_minor"
+        ],
+        "title": "ReceiptReconciliation"
+      },
+      "ReceiptScanResponse": {
+        "properties": {
+          "receipt": {
+            "$ref": "#/components/schemas/ExtractedReceipt"
+          },
+          "reconciliation": {
+            "$ref": "#/components/schemas/ReceiptReconciliation"
+          },
+          "model_used": {
+            "type": "string",
+            "title": "Model Used"
+          }
+        },
+        "type": "object",
+        "required": [
+          "receipt",
+          "reconciliation",
+          "model_used"
+        ],
+        "title": "ReceiptScanResponse"
+      },
+      "SharingResponse": {
+        "properties": {
+          "share_slug": {
+            "type": "string",
+            "title": "Share Slug"
+          },
+          "is_public": {
+            "type": "boolean",
+            "title": "Is Public"
+          }
+        },
+        "type": "object",
+        "required": [
+          "share_slug",
+          "is_public"
+        ],
+        "title": "SharingResponse"
+      },
+      "SharingUpdateRequest": {
+        "properties": {
+          "is_public": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Public"
+          },
+          "rotate_slug": {
+            "type": "boolean",
+            "title": "Rotate Slug",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "SharingUpdateRequest"
+      },
+      "SplitPreviewParticipant": {
+        "properties": {
+          "client_id": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Client Id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "is_paid": {
+            "type": "boolean",
+            "title": "Is Paid",
+            "default": false
+          },
+          "paid_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid At"
+          },
+          "paid_amount_minor": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9.223372036854776e+18,
+                "minimum": -9.223372036854776e+18
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid Amount Minor"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "client_id",
+          "name"
+        ],
+        "title": "SplitPreviewParticipant"
+      },
+      "SplitPreviewRequest": {
+        "properties": {
+          "participants": {
+            "items": {
+              "$ref": "#/components/schemas/SplitPreviewParticipant"
+            },
+            "type": "array",
+            "title": "Participants"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BillItemWrite"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "adjustments": {
+            "items": {
+              "$ref": "#/components/schemas/BillAdjustmentWrite"
+            },
+            "type": "array",
+            "title": "Adjustments"
+          },
+          "paid_by_client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid By Client Id"
+          },
+          "included_tax_minor": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9.223372036854776e+18,
+                "minimum": -9.223372036854776e+18
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Included Tax Minor"
+          },
+          "printed_total_minor": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9.223372036854776e+18,
+                "minimum": -9.223372036854776e+18
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Printed Total Minor"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "SplitPreviewRequest"
+      },
+      "SplitResult": {
+        "properties": {
+          "items_subtotal_minor": {
+            "type": "integer",
+            "title": "Items Subtotal Minor"
+          },
+          "adjustments_total_minor": {
+            "type": "integer",
+            "title": "Adjustments Total Minor"
+          },
+          "computed_total_minor": {
+            "type": "integer",
+            "title": "Computed Total Minor"
+          },
+          "printed_total_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Printed Total Minor"
+          },
+          "reconciliation_delta_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reconciliation Delta Minor"
+          },
+          "included_tax_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Included Tax Minor"
+          },
+          "participants": {
+            "items": {
+              "$ref": "#/components/schemas/ParticipantSplit"
+            },
+            "type": "array",
+            "title": "Participants"
+          },
+          "unassigned": {
+            "$ref": "#/components/schemas/UnassignedSplit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items_subtotal_minor",
+          "adjustments_total_minor",
+          "computed_total_minor",
+          "printed_total_minor",
+          "reconciliation_delta_minor",
+          "included_tax_minor",
+          "participants",
+          "unassigned"
+        ],
+        "title": "SplitResult"
+      },
+      "UnassignedItem": {
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "title": "Item Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "line_total_minor": {
+            "type": "integer",
+            "title": "Line Total Minor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "item_id",
+          "name",
+          "line_total_minor"
+        ],
+        "title": "UnassignedItem"
+      },
+      "UnassignedSplit": {
+        "properties": {
+          "item_subtotal_minor": {
+            "type": "integer",
+            "title": "Item Subtotal Minor"
+          },
+          "adjustments_minor": {
+            "type": "integer",
+            "title": "Adjustments Minor"
+          },
+          "total_minor": {
+            "type": "integer",
+            "title": "Total Minor"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/UnassignedItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "item_subtotal_minor",
+          "adjustments_minor",
+          "total_minor",
+          "items"
+        ],
+        "title": "UnassignedSplit"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

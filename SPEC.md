@@ -118,7 +118,7 @@ Idempotent SQL script run manually once in Supabase SQL Editor (outside Alembic)
 | `PATCH /api/v1/bills/{bill_id}/sharing` | `get_owned_bill` | Body: `{"is_public": bool \| None, "rotate_slug": bool}`. Returns updated `share_slug`, `is_public` | `200`, `404` |
 | `GET /api/v1/share/{slug}` | Public | Live read-only `PublicBillResponse` when `is_public=true`; **never exposes `owner_id`, `email`, or internal user IDs** | `200`, `404` |
 | `GET /api/v1/demo/bills` | Public | 2–3 curated sample receipts (PH VAT-inc dinner, coffee run with multi-qty/promo/delivery) | `200` |
-| `POST /api/v1/split/preview` | Public | Stateless `splitter.py` calculation on any unsaved draft payload using `client_id` references (zero DB writes, zero LLM calls). Powers both `/demo` and debounced live previews on `/bills/new` & `/bills/[id]` | `200`, `422` |
+| `POST /api/v1/split/preview` | Public | Stateless `splitter.py` calculation on any unsaved draft payload using `client_id` references (zero DB writes, zero LLM calls). Powers both the embedded `/` live demo and debounced live previews on `/bills/new` & `/bills/[id]` | `200`, `422` |
 
 ### 4.3 Key Schemas
 - **`ExtractedReceipt`** (flat Gemini structured output schema):
@@ -156,15 +156,14 @@ Idempotent SQL script run manually once in Supabase SQL Editor (outside Alembic)
 
 ## 5. Frontend Routes & Operational UX
 
-- **6 routes:**
-  1. `/` — Landing + Demo Mode CTA (redirects active signed-in users to `/bills`).
-  2. `/login` — Supabase Auth sign-in/sign-up + Pending Approval holding view (with Demo Mode CTA) + Disabled view.
+- **5 route groups:**
+  1. `/` — Luminous Fintech landing page with embedded interactive live receipt demo (`GET /api/v1/demo/bills` + debounced `POST /api/v1/split/preview`; redirects active signed-in users to `/bills`).
+  2. `/login` — Supabase Auth log-in/sign-up (with optional `display_name` metadata and password visibility toggle) + Pending Approval holding view (linking to `/#live-demo`) + Disabled view.
   3. `/bills` — My Bills list + Profile Settings modal (`display_name`, `default_payment_note`).
   4. `/bills/new` & `/bills/[id]` — Unified workspace: Snap/Upload (or Manual Add) -> OCR Reconciliation banner -> Item Assignment (with multi-qty hint badge) -> debounced (~250–300ms) live `POST /api/v1/split/preview` -> Save / Paid toggles, drift badges, Messenger copy summary, Share link toggle/rotate.
-  5. `/demo` — Interactive read-only Demo Mode backed by `GET /api/v1/demo/bills` + `POST /api/v1/split/preview`.
-  6. `/s/[slug]` — Public read-only settlement view.
-- **No blocking SSR calls to Render:** Next.js Server Components must never call the FastAPI backend directly. Routes (`/`, `/bills`, `/demo`, `/s/[slug]`) paint an instant static shell + skeleton + `Waking server...` pill and fetch FastAPI client-side via `src/lib/api/client.ts` so Render Free cold starts never hang SSR or trigger Vercel serverless timeouts.
-- **Cold-start UX:** Silent `GET /healthz` ping on mount with header pill (`Ready` / `Waking server...`). Client-side Canvas resizes/compresses uploads (`<=1600px` long edge, JPEG ~0.8, target `<1 MB`) held in memory. Scan request uses `90s` timeout + 1x auto-retry on `502`/`503`/network failure before surfacing `"Retry Scan"`.
+  5. `/s/[slug]` — Public read-only settlement view.
+- **No blocking SSR calls to Render:** Next.js Server Components must never call the FastAPI backend directly. Routes (`/`, `/bills`, `/s/[slug]`) paint an instant static shell / route-scoped neutral `<Skeleton />` and fetch FastAPI client-side via `src/lib/api/client.ts` so Render Free cold starts never hang SSR or trigger Vercel serverless timeouts.
+- **Cold-start UX:** Silent `GET /healthz` warm-up ping inside the embedded live demo stage with a calm inline `"Waking up the calculator…"` shimmer (no navbar status pill). Client-side Canvas resizes/compresses uploads (`<=1600px` long edge, JPEG ~0.8, target `<1 MB`) held in memory. Scan request uses `90s` timeout + 1x auto-retry on `502`/`503`/network failure before surfacing `"Retry Scan"`.
 - **PWA (manifest-only):** `src/app/manifest.ts`, `192x192` & `512x512` icons, `appleWebApp` metadata in `layout.tsx` (`display: "standalone"`). No offline Service Worker.
 
 ---
@@ -179,7 +178,7 @@ Idempotent SQL script run manually once in Supabase SQL Editor (outside Alembic)
 | OCR mismatch & partially assigned bill | Reconciliation banner highlights exact `reconciliation_delta_minor`; save succeeds; `Unassigned` absorbs its proportional share of adjustments; soft confirmation before sharing. |
 | Post-share edit changes a Paid person's total | `/s/[slug]` updates live; `is_paid` preserved; `paid_drift_minor` highlights underpaid/overpaid delta. |
 | Cold start, non-receipt photo, or Gemini `429` | Compressed image kept in memory on cold start/retry; `is_receipt=false` returns `422` (counts toward quotas); `429` retries once on `GEMINI_FALLBACK_MODEL`; `upstream_error` (`503`/timeout) does not consume quota. |
-| Pending user or recruiter walkthrough | `/api/v1/bills` & `/api/v1/receipts/scan` return `403`; `/demo` runs live FastAPI + `POST /api/v1/split/preview` (`splitter.py`) with zero DB writes and zero LLM calls. |
+| Pending user or recruiter walkthrough | `/api/v1/bills` & `/api/v1/receipts/scan` return `403`; the embedded live demo on `/` (`/#live-demo`) runs live FastAPI + `POST /api/v1/split/preview` (`splitter.py`) with zero DB writes and zero LLM calls. |
 
 ---
 

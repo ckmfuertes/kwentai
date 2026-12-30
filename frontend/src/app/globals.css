@@ -1,0 +1,222 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-heading: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-bg-soft: var(--bg-soft);
+  --color-ledger-hero: var(--ledger-hero);
+  --color-ledger-hero-2: var(--ledger-hero-2);
+  --color-ledger-hero-sub: var(--ledger-hero-sub);
+  --color-ledger-hero-muted: var(--ledger-hero-muted);
+  --color-receipt-rule: var(--receipt-rule);
+
+  --color-status-paid-fg: var(--status-paid-fg);
+  --color-status-paid-bg: var(--status-paid-bg);
+  --color-status-paid-border: var(--status-paid-border);
+  --color-status-payer-fg: var(--status-payer-fg);
+  --color-status-payer-bg: var(--status-payer-bg);
+  --color-status-payer-border: var(--status-payer-border);
+  --color-status-warn-fg: var(--status-warn-fg);
+  --color-status-warn-bg: var(--status-warn-bg);
+  --color-status-warn-border: var(--status-warn-border);
+  --color-status-danger-fg: var(--status-danger-fg);
+  --color-status-danger-bg: var(--status-danger-bg);
+  --color-status-danger-border: var(--status-danger-border);
+  --color-status-credit-fg: var(--status-credit-fg);
+  --color-status-credit-bg: var(--status-credit-bg);
+  --color-status-credit-border: var(--status-credit-border);
+
+  --radius-sm: calc(var(--radius) * 0.65);
+  --radius-md: calc(var(--radius) * 0.85);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.33);
+  --radius-2xl: calc(var(--radius) * 1.5);
+}
+
+:root {
+  /* Luminous Fintech */
+  --background: #f6faf8;
+  --bg-soft: #e7f6f0;
+  --foreground: #0f241f;
+  --card: #ffffff;
+  --card-foreground: #0f241f;
+  --popover: #ffffff;
+  --popover-foreground: #0f241f;
+  --primary: #0b4f44;
+  --primary-hover: #083d34;
+  --primary-foreground: #ffffff;
+  --secondary: #f0f6f3;
+  --secondary-foreground: #0f241f;
+  --muted: #f0f6f3;
+  --muted-foreground: #4d625c;
+  --accent: #dff3eb;
+  --accent-foreground: #0b4f44;
+  --destructive: #9f1d22;
+  --border: rgba(11, 79, 68, 0.11);
+  --input: rgba(11, 79, 68, 0.16);
+  --ring: #0b4f44;
+  --radius: 0.75rem;
+
+  /* Pine-emerald total card & receipt rules */
+  --ledger-hero: #0b4f44;
+  --ledger-hero-2: #12695b;
+  --ledger-hero-sub: #083c33;
+  --ledger-hero-muted: #d1ebe3;
+  --receipt-rule: #d5e3dd;
+
+  /* Functional semantic tokens */
+  --status-paid-fg: #0b4f44;
+  --status-paid-bg: #dff3eb;
+  --status-paid-border: #b5dccb;
+
+  --status-payer-fg: #1e4b8a;
+  --status-payer-bg: #eaf1fc;
+  --status-payer-border: #bcd1f2;
+
+  --status-warn-fg: #8a4b08;
+  --status-warn-bg: #fff6e6;
+  --status-warn-border: #f5d39b;
+
+  --status-danger-fg: #9f1d22;
+  --status-danger-bg: #fdecec;
+  --status-danger-border: #f4c2c4;
+
+  --status-credit-fg: #0d5c52;
+  --status-credit-bg: #e3f5f1;
+  --status-credit-border: #a7dfd3;
+
+  /* Neutral elevation shadows (no chromatic glow) */
+  --shadow-card: 0 14px 36px -20px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.04);
+  --shadow-hero: 0 20px 42px -20px rgba(0, 0, 0, 0.34);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply font-sans;
+    overflow-x: clip;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    overflow-x: clip;
+    caret-color: var(--primary);
+  }
+
+  ::selection {
+    background-color: #cdece0;
+    color: #083d34;
+  }
+}
+
+.tabular-money {
+  font-variant-numeric: tabular-nums;
+}
+
+.receipt-divider {
+  border-top: 1px dashed var(--receipt-rule);
+}
+
+.luminous-hero-wash {
+  background:
+    radial-gradient(64% 92% at 14% 0%, rgba(164, 232, 206, 0.56) 0%, rgba(164, 232, 206, 0) 68%),
+    radial-gradient(58% 84% at 88% 8%, rgba(188, 240, 224, 0.6) 0%, rgba(188, 240, 224, 0) 66%),
+    linear-gradient(180deg, #e7f6f0 0%, #f6faf8 100%);
+}
+
+.luminous-auth-wash {
+  background:
+    radial-gradient(60% 70% at 20% 0%, var(--bg-soft) 0%, transparent 70%),
+    var(--background);
+}
+
+.shadow-card {
+  box-shadow: var(--shadow-card);
+}
+
+.shadow-hero {
+  box-shadow: var(--shadow-hero);
+}
+
+/* Thermal-receipt serrated bottom edge seamlessly meeting #f6faf8 */
+.receipt-serrated {
+  height: 14px;
+  width: 100%;
+  background-image:
+    linear-gradient(-45deg, transparent 7px, #ffffff 0),
+    linear-gradient(45deg, transparent 7px, #ffffff 0);
+  background-size: 14px 14px;
+  background-repeat: repeat-x;
+  background-position: 0 0;
+  margin-top: -1px;
+}
+
+.receipt-drop-shadow {
+  filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.08));
+}
+
+@keyframes numPop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.045);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-num-pop {
+  animation: numPop 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes shimmerSlide {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.shimmer-bar {
+  background: linear-gradient(
+    90deg,
+    var(--muted) 25%,
+    var(--receipt-rule) 50%,
+    var(--muted) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmerSlide 1.3s ease-in-out infinite;
+}
