@@ -315,6 +315,13 @@ export interface components {
             /** Allocations */
             allocations?: components["schemas"]["BillAllocationWrite"][];
         };
+        /** BillListResponse */
+        BillListResponse: {
+            /** Items */
+            items: components["schemas"]["BillSummaryResponse"][];
+            /** Has More */
+            has_more: boolean;
+        };
         /** BillParticipantResponse */
         BillParticipantResponse: {
             /**
@@ -782,7 +789,10 @@ export interface operations {
     };
     list_bills_api_v1_bills_get: {
         parameters: {
-            query?: never;
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -795,7 +805,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BillSummaryResponse"][];
+                    "application/json": components["schemas"]["BillListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

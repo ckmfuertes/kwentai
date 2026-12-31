@@ -230,6 +230,11 @@ class BillSummaryResponse(BaseModel):
     updated_at: datetime
 
 
+class BillListResponse(BaseModel):
+    items: list[BillSummaryResponse]
+    has_more: bool
+
+
 class BillDetailResponse(BaseModel):
     id: uuid.UUID
     title: str

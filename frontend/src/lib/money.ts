@@ -83,14 +83,14 @@ export function parseMinorInput(
 ): number | null {
   const cleaned = raw.trim().replace(/,/g, "");
   if (!cleaned) return null;
-  const match = /^([+-]?)(\d+)(?:\.(\d{0,2}))?$/.exec(cleaned);
+  const match = /^([+-]?)(?:(\d+)(?:\.(\d{0,2}))?|\.(\d{1,2}))$/.exec(cleaned);
   if (!match) return null;
 
   const sign = match[1] === "-" ? -1 : 1;
   if (sign < 0 && !options?.allowNegative) return null;
 
-  const whole = Number.parseInt(match[2], 10);
-  const fracRaw = match[3] ?? "";
+  const whole = match[2] ? Number.parseInt(match[2], 10) : 0;
+  const fracRaw = match[3] ?? match[4] ?? "";
   const cents = Number.parseInt(fracRaw.padEnd(2, "0"), 10);
   const result = sign * (whole * 100 + cents);
   return Number.isSafeInteger(result) ? result : null;

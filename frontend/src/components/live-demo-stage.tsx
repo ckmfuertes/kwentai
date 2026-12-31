@@ -1,18 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { AlertCircle, RotateCcw } from "lucide-react";
 import { ReceiptLedger } from "@/components/receipt-ledger";
 import { SplitBreakdown } from "@/components/split-breakdown";
 import {
-  apiClient,
-  extractApiError,
   pingHealthz,
   type DemoBill,
   type SplitPreviewRequest,
-  type SplitResult,
 } from "@/lib/api/client";
 import demoBillsData from "@/lib/demo-bills.json";
+import { useSplitPreview } from "@/lib/use-split-preview";
 import { cn } from "cn";
 
 const DEMO_BILLS = demoBillsData as DemoBill[];
@@ -40,26 +38,24 @@ export function LiveDemoStage() {
   const [draft, setDraft] = useState<SplitPreviewRequest>(() =>
     cloneDraft(DEMO_BILLS[0].draft),
   );
-  const [split, setSplit] = useState<SplitResult>(DEMO_BILLS[0].split);
   const [isDirty, setIsDirty] = useState(false);
-  const [isPreviewing, setIsPreviewing] = useState(false);
-  const [previewError, setPreviewError] = useState<string | null>(null);
   const [showHint, setShowHint] = useState(true);
-  const [pulseKey, setPulseKey] = useState(0);
 
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const previewAbortRef = useRef<AbortController | null>(null);
-
-  const cancelPendingPreview = useCallback(() => {
-    if (debounceRef.current) {
-      clearTimeout(debounceRef.current);
-      debounceRef.current = null;
-    }
-    if (previewAbortRef.current) {
-      previewAbortRef.current.abort();
-      previewAbortRef.current = null;
-    }
-  }, []);
+  const {
+    split,
+    isPreviewing,
+    previewError,
+    pulseKey,
+    schedulePreview,
+    replaceSplit,
+  } = useSplitPreview({
+    initialSplit: DEMO_BILLS[0].split,
+    hasInitialBaseline: true,
+    defaultDelayMs: 250,
+    retryOnce: true,
+    retryDelayMs: 1500,
+    fallbackErrorMessage: "Calculator is still waking up.",
+  });
 
   useEffect(() => {
     const controller = new AbortController();
@@ -68,64 +64,8 @@ export function LiveDemoStage() {
 
     return () => {
       controller.abort();
-      cancelPendingPreview();
     };
-  }, [cancelPendingPreview]);
-
-  const schedulePreview = useCallback(
-    (nextDraft: SplitPreviewRequest) => {
-      cancelPendingPreview();
-      setIsPreviewing(true);
-      setPreviewError(null);
-
-      debounceRef.current = setTimeout(() => {
-        const controller = new AbortController();
-        previewAbortRef.current = controller;
-
-        void (async () => {
-          let lastError: string | null = null;
-          try {
-            for (let attempt = 0; attempt < 2; attempt++) {
-              try {
-                const result = await apiClient.POST("/api/v1/split/preview", {
-                  body: nextDraft,
-                  signal: controller.signal,
-                });
-                if (controller.signal.aborted) return;
-
-                if (result.response.ok && result.data) {
-                  setSplit(result.data);
-                  setPreviewError(null);
-                  setPulseKey((k) => k + 1);
-                  return;
-                }
-
-                lastError = extractApiError(
-                  result.error,
-                  "Calculator is still waking up.",
-                );
-              } catch {
-                if (controller.signal.aborted) return;
-                lastError = "Calculator is still waking up.";
-              }
-
-              if (attempt === 0) {
-                await new Promise((resolve) => setTimeout(resolve, 1500));
-                if (controller.signal.aborted) return;
-              }
-            }
-
-            setPreviewError(lastError ?? "Calculator is still waking up.");
-          } finally {
-            if (!controller.signal.aborted) {
-              setIsPreviewing(false);
-            }
-          }
-        })();
-      }, 250);
-    },
-    [cancelPendingPreview],
-  );
+  }, []);
 
   const activeBill =
     DEMO_BILLS.find((b) => b.slug === selectedSlug) ?? DEMO_BILLS[0];
@@ -133,22 +73,16 @@ export function LiveDemoStage() {
   const handleSelectBill = (slug: string) => {
     const target = DEMO_BILLS.find((b) => b.slug === slug);
     if (!target) return;
-    cancelPendingPreview();
     setSelectedSlug(target.slug);
     setDraft(cloneDraft(target.draft));
-    setSplit(target.split);
+    replaceSplit(target.split, true);
     setIsDirty(false);
-    setIsPreviewing(false);
-    setPreviewError(null);
   };
 
   const handleReset = () => {
-    cancelPendingPreview();
     setDraft(cloneDraft(activeBill.draft));
-    setSplit(activeBill.split);
+    replaceSplit(activeBill.split, true);
     setIsDirty(false);
-    setIsPreviewing(false);
-    setPreviewError(null);
   };
 
   const handleToggleAllocation = (

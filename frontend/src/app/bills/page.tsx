@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   AlertTriangle,
@@ -12,141 +11,197 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { Money } from "@/components/money";
-import { PROFILE_UPDATED_EVENT } from "@/components/profile-modal";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   apiClient,
   extractApiError,
-  pingHealthz,
   type BillSummaryResponse,
-  type ProfileResponse,
 } from "@/lib/api/client";
+import { formatBillDate } from "@/lib/format";
 import { cleanDisplayTitle } from "@/lib/participant-colors";
-import { getSupabaseClient } from "@/lib/supabase/client";
+import { useActiveProfile } from "@/lib/use-active-profile";
+import BillsLoading from "./loading";
 
-function formatListDate(isoDate: string): string {
-  const parts = isoDate.split("-");
-  if (parts.length !== 3) return isoDate;
-  const parsed = new Date(
-    Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])),
-  );
-  if (Number.isNaN(parsed.getTime())) return isoDate;
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(parsed);
-}
+const PAGE_SIZE = 20;
 
 export default function BillsPage() {
-  const router = useRouter();
+  const {
+    sessionReady,
+    loading: profileLoading,
+    isWaking,
+    error: profileError,
+    retry: retryProfile,
+  } = useActiveProfile();
+
   const [bills, setBills] = useState<BillSummaryResponse[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [isWaking, setIsWaking] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
+  const [initialLoaded, setInitialLoaded] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [loadMoreError, setLoadMoreError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+  const fetchingRef = useRef(false);
+  const abortRef = useRef<AbortController | null>(null);
+  const offsetRef = useRef(0);
+
   useEffect(() => {
+    return () => abortRef.current?.abort();
+  }, []);
+
+  const fetchNextPage = useCallback(async (offset: number) => {
+    if (fetchingRef.current) return;
+    fetchingRef.current = true;
+
+    abortRef.current?.abort();
     const controller = new AbortController();
-    const supabase = getSupabaseClient();
+    abortRef.current = controller;
 
-    if (!supabase) {
-      router.replace("/login");
-      return;
+    setLoadingMore(true);
+    setLoadMoreError(null);
+
+    try {
+      const { data, error: apiError, response } = await apiClient.GET(
+        "/api/v1/bills",
+        {
+          params: { query: { limit: PAGE_SIZE, offset } },
+          signal: controller.signal,
+        },
+      );
+      if (controller.signal.aborted) return;
+
+      if (!response.ok || !data) {
+        setLoadMoreError(
+          extractApiError(apiError, "Could not load your bills right now."),
+        );
+        return;
+      }
+
+      setBills((prev) => {
+        const seen = new Set(prev.map((b) => b.id));
+        const merged = [...prev];
+        for (const item of data.items) {
+          if (!seen.has(item.id)) {
+            merged.push(item);
+          }
+        }
+        offsetRef.current = merged.length;
+        return merged;
+      });
+      setHasMore(data.has_more);
+    } catch {
+      if (controller.signal.aborted) return;
+      setLoadMoreError(
+        "Could not reach KwentAI right now. If the server is waking up, wait a moment and retry.",
+      );
+    } finally {
+      if (!controller.signal.aborted) {
+        fetchingRef.current = false;
+        setLoadingMore(false);
+      }
     }
+  }, []);
 
-    const wakeTimer = setTimeout(() => {
-      if (!controller.signal.aborted) setIsWaking(true);
-    }, 650);
+  useEffect(() => {
+    if (!sessionReady) return;
+    const controller = new AbortController();
+    fetchingRef.current = true;
+    offsetRef.current = 0;
 
     void (async () => {
       try {
-        const { data: sessionData } = await supabase.auth.getSession();
-        if (controller.signal.aborted) return;
-        if (!sessionData.session) {
-          clearTimeout(wakeTimer);
-          router.replace("/login");
-          return;
-        }
-
-        void pingHealthz(controller.signal);
-
-        const [meRes, billsRes] = await Promise.all([
-          apiClient.GET("/api/v1/me", { signal: controller.signal }),
-          apiClient.GET("/api/v1/bills", { signal: controller.signal }),
-        ]);
-        clearTimeout(wakeTimer);
-        if (controller.signal.aborted) return;
-
-        if (meRes.response.status === 401 || meRes.response.status === 404) {
-          router.replace("/login");
-          return;
-        }
-
-        if (!meRes.response.ok || !meRes.data) {
-          setError(
-            extractApiError(
-              meRes.error,
-              "Could not verify your account right now.",
-            ),
-          );
-          setIsWaking(false);
-          setLoading(false);
-          return;
-        }
-
-        if (meRes.data.status !== "active") {
-          router.replace("/login");
-          return;
-        }
-
-        window.dispatchEvent(
-          new CustomEvent<ProfileResponse>(PROFILE_UPDATED_EVENT, {
-            detail: meRes.data,
-          }),
+        const { data, error: apiError, response } = await apiClient.GET(
+          "/api/v1/bills",
+          {
+            params: { query: { limit: PAGE_SIZE, offset: 0 } },
+            signal: controller.signal,
+          },
         );
+        if (controller.signal.aborted) return;
 
-        if (!billsRes.response.ok || !billsRes.data) {
+        if (response.status === 401 || response.status === 403) {
+          return;
+        }
+        if (!response.ok || !data) {
           setError(
-            extractApiError(
-              billsRes.error,
-              "Could not load your bills right now.",
-            ),
+            extractApiError(apiError, "Could not load your bills right now."),
           );
-          setIsWaking(false);
-          setLoading(false);
+          setInitialLoaded(true);
           return;
         }
 
-        setBills(billsRes.data);
+        setBills(data.items);
+        offsetRef.current = data.items.length;
+        setHasMore(data.has_more);
         setError(null);
-        setIsWaking(false);
-        setLoading(false);
+        setInitialLoaded(true);
       } catch {
-        clearTimeout(wakeTimer);
         if (controller.signal.aborted) return;
         setError(
           "Could not reach KwentAI right now. If the server is waking up, wait a moment and retry.",
         );
-        setIsWaking(false);
-        setLoading(false);
+        setInitialLoaded(true);
+      } finally {
+        if (!controller.signal.aborted) {
+          fetchingRef.current = false;
+        }
       }
     })();
 
     return () => {
-      clearTimeout(wakeTimer);
       controller.abort();
+      fetchingRef.current = false;
     };
-  }, [router, reloadKey]);
+  }, [sessionReady, reloadKey]);
+
+  useEffect(() => {
+    const node = sentinelRef.current;
+    if (!node || !hasMore || loadingMore || loadMoreError || !initialLoaded) {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          void fetchNextPage(offsetRef.current);
+        }
+      },
+      { rootMargin: "240px 0px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [hasMore, loadingMore, loadMoreError, initialLoaded, bills.length, fetchNextPage]);
+
+  const loading = profileLoading || (!profileError && !initialLoaded);
+  const activeError = profileError ?? error;
 
   const handleRetry = () => {
-    setLoading(true);
+    if (profileError) {
+      retryProfile();
+      return;
+    }
+    setInitialLoaded(false);
     setError(null);
-    setIsWaking(false);
+    fetchingRef.current = false;
     setReloadKey((k) => k + 1);
   };
+
+  if (loading) {
+    return (
+      <div>
+        {isWaking ? (
+          <div className="mx-auto w-full max-w-[920px] px-4 pt-6 sm:px-5">
+            <div className="flex items-center gap-3 rounded-[16px] border border-border bg-card px-4 py-3 text-sm text-muted-foreground">
+              <div className="shimmer-bar h-2.5 w-20 shrink-0 rounded-full" />
+              <span>Waking up the calculator…</span>
+            </div>
+          </div>
+        ) : null}
+        <BillsLoading />
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto w-full max-w-[920px] px-4 py-8 pb-16 sm:px-5">
@@ -169,36 +224,7 @@ export default function BillsPage() {
         </Link>
       </div>
 
-      {loading ? (
-        <div className="mt-6 space-y-3" role="status" aria-label="Loading bills">
-          {isWaking ? (
-            <div className="flex items-center gap-3 rounded-[16px] border border-border bg-card px-4 py-3 text-sm text-muted-foreground">
-              <div className="shimmer-bar h-2.5 w-20 shrink-0 rounded-full" />
-              <span>Waking up the calculator…</span>
-            </div>
-          ) : null}
-          {[1, 2, 3].map((row) => (
-            <div
-              key={row}
-              className="shadow-card rounded-[20px] border border-neutral-200/80 bg-white p-5"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="space-y-2">
-                  <Skeleton className="h-5 w-48 rounded-md bg-neutral-200/80" />
-                  <Skeleton className="h-3.5 w-36 rounded-md bg-neutral-200/60" />
-                </div>
-                <Skeleton className="h-6 w-24 rounded-md bg-neutral-200/80" />
-              </div>
-              <div className="mt-3 flex gap-2">
-                <Skeleton className="h-6 w-20 rounded-full bg-neutral-100" />
-                <Skeleton className="h-6 w-24 rounded-full bg-neutral-100" />
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : null}
-
-      {!loading && error ? (
+      {activeError ? (
         <div
           role="alert"
           className="mt-6 rounded-[20px] border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] p-6 text-[var(--status-danger-fg)]"
@@ -209,7 +235,7 @@ export default function BillsPage() {
               <h2 className="text-base font-semibold">
                 Couldn&apos;t load your bills
               </h2>
-              <p className="mt-1 text-sm opacity-90">{error}</p>
+              <p className="mt-1 text-sm opacity-90">{activeError}</p>
               <Button
                 type="button"
                 onClick={handleRetry}
@@ -223,7 +249,7 @@ export default function BillsPage() {
         </div>
       ) : null}
 
-      {!loading && !error && bills.length === 0 ? (
+      {!activeError && bills.length === 0 ? (
         <div className="shadow-card mt-6 flex flex-col items-center rounded-[22px] border border-dashed border-border bg-card px-6 py-14 text-center">
           <div className="flex size-12 items-center justify-center rounded-full bg-accent text-accent-foreground">
             <ReceiptText className="size-5" aria-hidden="true" />
@@ -245,80 +271,114 @@ export default function BillsPage() {
         </div>
       ) : null}
 
-      {!loading && !error && bills.length > 0 ? (
-        <ul className="mt-6 space-y-3">
-          {bills.map((bill) => {
-            const hasUnassigned = bill.unassigned_total_minor !== 0;
-            const hasDelta =
-              bill.reconciliation_delta_minor !== null &&
-              bill.reconciliation_delta_minor !== 0;
-            const totalToSettle = bill.paid_count + bill.unpaid_count;
-            const allSettled = totalToSettle > 0 && bill.unpaid_count === 0;
+      {!activeError && bills.length > 0 ? (
+        <>
+          <ul className="mt-6 space-y-3">
+            {bills.map((bill) => {
+              const hasUnassigned = bill.unassigned_total_minor !== 0;
+              const hasDelta =
+                bill.reconciliation_delta_minor !== null &&
+                bill.reconciliation_delta_minor !== 0;
+              const totalToSettle = bill.paid_count + bill.unpaid_count;
+              const allSettled = totalToSettle > 0 && bill.unpaid_count === 0;
 
-            return (
-              <li key={bill.id}>
-                <Link
-                  href={`/bills/${bill.id}`}
-                  className="shadow-card block rounded-[20px] border border-border bg-card p-5 transition-colors hover:border-[rgba(11,79,68,0.28)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <h2 className="truncate text-[17px] font-bold tracking-[-0.015em] text-foreground">
-                        {cleanDisplayTitle(bill.title)}
-                      </h2>
-                      <p className="mt-0.5 text-[13px] text-muted-foreground">
-                        {formatListDate(bill.bill_date)} ·{" "}
-                        {bill.participant_count}{" "}
-                        {bill.participant_count === 1 ? "person" : "people"}
-                      </p>
+              return (
+                <li key={bill.id}>
+                  <Link
+                    href={`/bills/${bill.id}`}
+                    className="shadow-card block rounded-[20px] border border-border bg-card p-5 transition-colors hover:border-[rgba(11,79,68,0.28)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h2 className="truncate text-[17px] font-bold tracking-[-0.015em] text-foreground">
+                          {cleanDisplayTitle(bill.title)}
+                        </h2>
+                        <p className="mt-0.5 text-[13px] text-muted-foreground">
+                          {formatBillDate(bill.bill_date)} ·{" "}
+                          {bill.participant_count}{" "}
+                          {bill.participant_count === 1 ? "person" : "people"}
+                        </p>
+                      </div>
+
+                      <Money
+                        amountMinor={bill.computed_total_minor}
+                        currency={bill.currency}
+                        className="shrink-0 text-[18px] font-bold text-foreground"
+                      />
                     </div>
 
-                    <Money
-                      amountMinor={bill.computed_total_minor}
-                      currency={bill.currency}
-                      className="shrink-0 text-[18px] font-bold text-foreground"
-                    />
-                  </div>
+                    <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                      {totalToSettle > 0 ? (
+                        <span
+                          className={
+                            allSettled
+                              ? "inline-flex items-center rounded-full border border-[var(--status-paid-border)] bg-[var(--status-paid-bg)] px-2.5 py-0.5 text-xs font-semibold text-[var(--status-paid-fg)]"
+                              : "inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground"
+                          }
+                        >
+                          {bill.paid_count}/{totalToSettle} paid
+                        </span>
+                      ) : null}
 
-                  <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                    {totalToSettle > 0 ? (
-                      <span
-                        className={
-                          allSettled
-                            ? "inline-flex items-center rounded-full border border-[var(--status-paid-border)] bg-[var(--status-paid-bg)] px-2.5 py-0.5 text-xs font-semibold text-[var(--status-paid-fg)]"
-                            : "inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground"
-                        }
-                      >
-                        {bill.paid_count}/{totalToSettle} paid
-                      </span>
-                    ) : null}
+                      {bill.is_public ? (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[var(--status-payer-border)] bg-[var(--status-payer-bg)] px-2.5 py-0.5 text-xs font-semibold text-[var(--status-payer-fg)]">
+                          <Link2 className="size-3" aria-hidden="true" />
+                          Shared
+                        </span>
+                      ) : null}
 
-                    {bill.is_public ? (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-[var(--status-payer-border)] bg-[var(--status-payer-bg)] px-2.5 py-0.5 text-xs font-semibold text-[var(--status-payer-fg)]">
-                        <Link2 className="size-3" aria-hidden="true" />
-                        Shared
-                      </span>
-                    ) : null}
+                      {hasUnassigned ? (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] px-2.5 py-0.5 text-xs font-semibold text-[var(--status-warn-fg)]">
+                          <AlertTriangle className="size-3" aria-hidden="true" />
+                          Needs a name
+                        </span>
+                      ) : null}
 
-                    {hasUnassigned ? (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] px-2.5 py-0.5 text-xs font-semibold text-[var(--status-warn-fg)]">
-                        <AlertTriangle className="size-3" aria-hidden="true" />
-                        Needs a name
-                      </span>
-                    ) : null}
+                      {hasDelta ? (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] px-2.5 py-0.5 text-xs font-semibold text-[var(--status-warn-fg)]">
+                          <AlertTriangle className="size-3" aria-hidden="true" />
+                          Check total
+                        </span>
+                      ) : null}
+                    </div>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
 
-                    {hasDelta ? (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] px-2.5 py-0.5 text-xs font-semibold text-[var(--status-warn-fg)]">
-                        <AlertTriangle className="size-3" aria-hidden="true" />
-                        Check total
-                      </span>
-                    ) : null}
-                  </div>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+          {hasMore ? (
+            <div ref={sentinelRef} className="mt-5 flex justify-center">
+              {loadingMore ? (
+                <div
+                  role="status"
+                  aria-label="Loading older bills"
+                  className="inline-flex items-center gap-2.5 rounded-full border border-border bg-card px-4 py-2 text-xs font-semibold text-muted-foreground"
+                >
+                  <div className="shimmer-bar h-2 w-14 rounded-full" />
+                  <span>Loading older bills…</span>
+                </div>
+              ) : loadMoreError ? (
+                <div
+                  role="alert"
+                  className="flex flex-wrap items-center justify-center gap-2.5 rounded-[16px] border border-[var(--status-danger-border)] bg-[var(--status-danger-bg)] px-4 py-3 text-xs text-[var(--status-danger-fg)]"
+                >
+                  <span>{loadMoreError}</span>
+                  <button
+                    type="button"
+                    onClick={() => void fetchNextPage(offsetRef.current)}
+                    className="inline-flex min-h-8 items-center gap-1 rounded-full bg-primary px-3 font-semibold text-primary-foreground hover:bg-[var(--primary-hover)]"
+                  >
+                    <RefreshCw className="size-3" aria-hidden="true" />
+                    <span>Retry</span>
+                  </button>
+                </div>
+              ) : (
+                <div className="h-4 w-full" aria-hidden="true" />
+              )}
+            </div>
+          ) : null}
+        </>
       ) : null}
     </div>
   );

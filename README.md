@@ -24,7 +24,7 @@ Snap a receipt, fix any OCR typo, assign items individually, evenly, or by quant
 | Frontend          | Next.js App Router, strict TypeScript, Tailwind CSS, Shadcn/ui, `openapi-typescript`, `openapi-fetch`, `@supabase/supabase-js`   |
 | Database & Auth   | PostgreSQL 16 (local Docker) / Supabase Free (Session Pooler + RLS)                                                                    |
 | Hosting ($0 Tier) | Vercel Hobby (frontend), Render Free (Docker backend), Google AI Studio Free (Gemini OCR)                                              |
-| Quality           | `ruff`, `pyright`, `pytest` (69 unit + DB integration tests), `tsc`, `eslint`, GitHub Actions CI                             |
+| Quality           | `ruff`, `pyright`, `pytest`, `tsc`, `eslint`, `vitest`, `playwright` (Chromium), GitHub Actions CI                                |
 
 ## Repository Structure
 
@@ -50,7 +50,8 @@ kwentai/
 │   ├── src/
 │   │   ├── app/                # /, /login, /bills, /bills/new, /bills/[id], /s/[slug]
 │   │   ├── components/         # Feature components + Shadcn/ui primitives
-│   │   └── lib/                # OpenAPI client, Supabase helper, image compression, formatting
+│   │   └── lib/                # OpenAPI client, Supabase helper, draft/hooks, formatting
+│   ├── tests/                  # Vitest unit tests + Playwright mocked E2E flows
 │   └── package.json
 ├── docs/
 │   ├── SPEC.md                 # Full product & API specification
@@ -99,7 +100,7 @@ docker build -t kwentai-backend ./backend
 
 # OpenAPI codegen & frontend
 cd backend; uv run python scripts/export_openapi.py
-cd frontend; npm run gen:api; npx tsc --noEmit; npm run lint; npm run build
+cd frontend; npm run gen:api; npx tsc --noEmit; npm run lint; npm run test; npm run build; npm run test:e2e
 ```
 
 ## Documentation

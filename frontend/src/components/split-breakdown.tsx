@@ -47,13 +47,7 @@ function ParticipantCard({
   const displayAmount = person.is_payer ? person.total_minor : person.owes_minor;
 
   return (
-    <div
-      key={pulseKey ? `${person.participant_id}-${pulseKey}` : undefined}
-      className={cn(
-        "shadow-card rounded-[20px] border border-border bg-card px-4 py-3.5",
-        pulseKey && pulseKey > 0 && "animate-num-pop",
-      )}
-    >
+    <div className="shadow-card rounded-[20px] border border-border bg-card px-4 py-3.5">
       <div className="flex items-center justify-between gap-2.5">
         <div className="flex min-w-0 items-center gap-[11px]">
           <span
@@ -135,16 +129,24 @@ function ParticipantCard({
         </div>
 
         <div className="shrink-0 text-right">
-          <Money
-            amountMinor={displayAmount}
-            currency={currency}
+          <span
+            key={pulseKey ? `amt-${person.participant_id}-${pulseKey}` : undefined}
             className={cn(
-              "text-[15.5px] font-bold",
-              displayAmount < 0
-                ? "text-[var(--status-credit-fg)]"
-                : "text-foreground",
+              "inline-block",
+              pulseKey && pulseKey > 0 && "animate-num-pop",
             )}
-          />
+          >
+            <Money
+              amountMinor={displayAmount}
+              currency={currency}
+              className={cn(
+                "text-[15.5px] font-bold",
+                displayAmount < 0
+                  ? "text-[var(--status-credit-fg)]"
+                  : "text-foreground",
+              )}
+            />
+          </span>
           <p className="text-[11.5px] text-muted-foreground">
             {person.is_payer
               ? "settled"

@@ -259,3 +259,36 @@ cd frontend; npx tsc --noEmit; npm run lint; npm run build
 ```
 
 Expected: Full CI green; live Vercel + Render + Supabase deployment passes end-to-end receipt scan, save, share, paid-drift edit, and embedded `/` live demo smoke tests.
+
+---
+
+## Slice 9 — Architecture Audit Hardening, Frontend Modularity & Automated Tests
+
+**Goal:** Close concurrency, pagination, indexing, and UI-interaction gaps surfaced by the repository audit, modularize `bill-workspace.tsx`, deduplicate frontend auth/preview/skeleton code, and add Vitest + Playwright (Chromium-only) test suites.
+
+**Backend Deliverables:**
+
+- [X] Alembic migration `0002_indexes_and_pending_scan_status.py` + model updates: add indexes on `bill_items(bill_id)`, `bill_adjustments(bill_id)`, `item_allocations(participant_id)`, and `scan_logs(scanned_date, status)`; expand `ck_scan_logs_status` to allow `'pending'`.
+- [X] Atomic daily scan quota reservation in `receipt_scanner.py` using `pg_advisory_xact_lock`, `'pending'` row insertion before Gemini, 2-minute stale pending cutoff, and in-place status update on completion/cancellation/error.
+- [X] Paginated `GET /api/v1/bills?limit=20&offset=0` returning `BillListResponse(items, has_more)` (fetching `limit + 1` rows, no extra `COUNT(*)` query).
+- [X] Backend tests covering concurrent burst scans (`asyncio.gather`) and bills pagination/offset.
+
+**Frontend Deliverables:**
+
+- [X] Regenerate `backend/openapi.json` and `frontend/src/lib/api/schema.d.ts`.
+- [X] Extract `src/lib/format.ts` (`formatBillDate`), `src/lib/bill-draft.ts` (`quantityInput: string` fixing Backspace editing), `src/lib/use-split-preview.ts` (shared debounced preview + 1x retry), and `src/lib/use-active-profile.ts` (shared `/bills*` session + `/api/v1/me` gate).
+- [X] Split `bill-workspace.tsx` into `bill-edit-form.tsx` (disabled while saving via `<fieldset disabled={saving}>`), `bill-share-panel.tsx`, and a slim coordinator (disable all Mark paid buttons while any payment toggle is in flight; disable assignment toggles while saving).
+- [X] Update `/bills` for `IntersectionObserver` infinite scroll (20 per batch) and reuse sibling `loading.tsx` skeletons across all 5 routes; deduplicate `loadProfile` in `/login`; remove redundant `/healthz` pings off `/`; scope `animate-num-pop` strictly to `<Money>` in `split-breakdown.tsx` so card DOM & focus persist across taps; accept leading-dot decimals (`.50`) in `parseMinorInput`.
+- [X] Add Vitest unit tests (`tests/unit/`) for `money.ts`, `summary.ts`, and `bill-draft.ts`.
+- [X] Add Playwright Chromium-only mocked E2E tests (`tests/e2e/`) covering `/`, `/bills/new` & `/bills/[id]`, `/bills` infinite scroll, and `/s/[slug]`.
+- [X] Remove obsolete `hashFiles('frontend/package.json')` guards in `.github/workflows/ci.yml` and wire Vitest + Playwright into CI.
+
+**Verification:**
+
+```powershell
+docker compose up -d db
+cd backend; uv run alembic upgrade head; uv run alembic downgrade -1; uv run alembic upgrade head
+cd backend; uv run ruff check .; uv run ruff format --check .; uv run pyright; uv run pytest -v
+cd backend; uv run python scripts/export_openapi.py
+cd frontend; npm run gen:api; npx tsc --noEmit; npm run lint; npm run test; npm run build; npm run test:e2e
+```

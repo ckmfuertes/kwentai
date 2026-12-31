@@ -1,7 +1,7 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_owned_bill, require_active_user
@@ -10,7 +10,7 @@ from app.models.bill import Bill
 from app.models.profile import Profile
 from app.schemas.bill import (
     BillDetailResponse,
-    BillSummaryResponse,
+    BillListResponse,
     BillWriteRequest,
     PaymentToggleRequest,
     SharingResponse,
@@ -21,12 +21,14 @@ from app.services import bills as bill_service
 router = APIRouter(prefix="/bills", tags=["bills"])
 
 
-@router.get("", response_model=list[BillSummaryResponse])
+@router.get("", response_model=BillListResponse)
 async def list_bills(
     profile: Annotated[Profile, Depends(require_active_user)],
     session: Annotated[AsyncSession, Depends(get_db_session)],
-) -> list[BillSummaryResponse]:
-    return await bill_service.list_bills(session, profile.id)
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> BillListResponse:
+    return await bill_service.list_bills(session, profile.id, limit=limit, offset=offset)
 
 
 @router.post("", response_model=BillDetailResponse, status_code=status.HTTP_201_CREATED)

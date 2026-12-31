@@ -11,10 +11,11 @@ class ScanLog(Base):
     __tablename__ = "scan_logs"
     __table_args__ = (
         CheckConstraint(
-            "status IN ('success', 'not_receipt', 'upstream_error')",
+            "status IN ('pending', 'success', 'not_receipt', 'upstream_error')",
             name="status",
         ),
         Index("ix_scan_logs_user_id_scanned_date", "user_id", "scanned_date"),
+        Index("ix_scan_logs_scanned_date_status", "scanned_date", "status"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)

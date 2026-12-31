@@ -414,6 +414,85 @@ async def test_scan_rejects_pending_user_with_403(db_ctx: DbTestContext) -> None
     assert await _scan_logs_for_user(db_ctx, pending.id) == []
 
 
+async def test_concurrent_scans_respect_daily_quota_atomically(db_ctx: DbTestContext) -> None:
+    user = await db_ctx.create_profile(email_prefix="burst-quota")
+    calls = 0
+
+    class SlowExtractor:
+        async def extract(
+            self,
+            *,
+            model: str,
+            image_bytes: bytes,
+            mime_type: str,
+        ) -> ExtractedReceipt:
+            nonlocal calls
+            _ = (model, image_bytes, mime_type)
+            calls += 1
+            await asyncio.sleep(0.05)
+            return _sample_receipt()
+
+    _configure_scanner_app(
+        db_ctx,
+        SlowExtractor(),  # type: ignore[arg-type]
+        daily_limit=2,
+        global_limit=100,
+    )
+
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=db_ctx.app), base_url="http://test"
+    ) as client:
+        responses = await asyncio.gather(
+            *[
+                client.post(
+                    "/api/v1/receipts/scan",
+                    headers=db_ctx.auth_headers(user),
+                    files={"file": (f"{idx}.jpg", JPEG_BYTES, "image/jpeg")},
+                )
+                for idx in range(5)
+            ]
+        )
+
+    statuses = sorted(r.status_code for r in responses)
+    assert statuses == [200, 200, 429, 429, 429]
+    assert calls == 2
+    logs = await _scan_logs_for_user(db_ctx, user.id)
+    assert [log.status for log in logs] == ["success", "success"]
+
+
+async def test_stale_pending_scan_log_does_not_block_quota(db_ctx: DbTestContext) -> None:
+    from datetime import timedelta
+
+    user = await db_ctx.create_profile(email_prefix="stale-pending")
+    now = datetime.now(UTC)
+    async with db_ctx.session_factory() as session:
+        session.add(
+            ScanLog(
+                user_id=user.id,
+                scanned_date=now.date(),
+                model_used=PRIMARY_MODEL,
+                status="pending",
+                created_at=now - timedelta(minutes=3),
+            )
+        )
+        await session.commit()
+
+    extractor = FakeExtractor([_sample_receipt()])
+    _configure_scanner_app(db_ctx, extractor, daily_limit=1, global_limit=100)
+
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=db_ctx.app), base_url="http://test"
+    ) as client:
+        resp = await client.post(
+            "/api/v1/receipts/scan",
+            headers=db_ctx.auth_headers(user),
+            files={"file": ("fresh.jpg", JPEG_BYTES, "image/jpeg")},
+        )
+
+    assert resp.status_code == 200
+    assert len(extractor.calls) == 1
+
+
 def _fake_genai_client(generate_content: Any, closed: list[bool]) -> Any:
     async def aclose() -> None:
         closed.append(True)

@@ -20,6 +20,9 @@ frontend/out/
 frontend/.vercel/
 frontend/coverage/
 frontend/build/
+frontend/test-results/
+frontend/playwright-report/
+frontend/blob-report/
 *.tsbuildinfo
 next-env.d.ts
 *.pem

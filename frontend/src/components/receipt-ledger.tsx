@@ -5,6 +5,7 @@ import { AlertTriangle, Minus, Plus, X } from "lucide-react";
 import { Money } from "@/components/money";
 import type { SplitPreviewRequest, SplitResult } from "@/lib/api/client";
 import type { Currency } from "@/lib/money";
+import { formatBillDate } from "@/lib/format";
 import {
   cleanDisplayTitle,
   getParticipantColor,
@@ -19,6 +20,7 @@ interface ReceiptLedgerProps {
   draft: SplitPreviewRequest;
   split: SplitResult;
   readOnly?: boolean;
+  disabled?: boolean;
   showHint?: boolean;
   onDismissHint?: () => void;
   onToggleAllocation?: (itemIndex: number, participantClientId: string) => void;
@@ -30,21 +32,6 @@ interface ReceiptLedgerProps {
   onChangePayer?: (participantClientId: string) => void;
 }
 
-function formatBillDate(isoDate: string): string {
-  const parts = isoDate.split("-");
-  if (parts.length !== 3) return isoDate;
-  const parsed = new Date(
-    Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])),
-  );
-  if (Number.isNaN(parsed.getTime())) return isoDate;
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(parsed);
-}
-
 export function ReceiptLedger({
   title,
   billDate,
@@ -52,6 +39,7 @@ export function ReceiptLedger({
   draft,
   split,
   readOnly = false,
+  disabled = false,
   showHint = false,
   onDismissHint,
   onToggleAllocation,
@@ -92,10 +80,11 @@ export function ReceiptLedger({
                   <button
                     key={p.client_id}
                     type="button"
+                    disabled={disabled}
                     onClick={() => onChangePayer(p.client_id)}
                     aria-pressed={isPayer}
                     className={cn(
-                      "inline-flex min-h-8 items-center rounded-full border px-3 text-[12.5px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+                      "inline-flex min-h-8 items-center rounded-full border px-3 text-[12.5px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-55",
                       isPayer
                         ? "border-foreground bg-foreground text-white"
                         : "border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground",
@@ -254,11 +243,12 @@ export function ReceiptLedger({
                               >
                                 <button
                                   type="button"
+                                  disabled={disabled}
                                   aria-pressed={true}
                                   onClick={() =>
                                     onToggleAllocation?.(itemIndex, p.client_id)
                                   }
-                                  className="inline-flex min-h-[36px] items-center gap-1.5 pl-1.5 pr-2 text-[13px] font-semibold focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-primary"
+                                  className="inline-flex min-h-[36px] items-center gap-1.5 pl-1.5 pr-2 text-[13px] font-semibold focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-55"
                                 >
                                   <span
                                     style={{ backgroundColor: color.solid }}
@@ -275,6 +265,7 @@ export function ReceiptLedger({
                                 >
                                   <button
                                     type="button"
+                                    disabled={disabled}
                                     aria-label={`Remove one share for ${p.name} on ${item.name}`}
                                     onClick={() =>
                                       onChangeWeight(
@@ -283,7 +274,7 @@ export function ReceiptLedger({
                                         Math.max(0, (weight ?? 1) - 1),
                                       )
                                     }
-                                    className="inline-flex size-7 items-center justify-center rounded-full transition-colors hover:bg-black/8 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-primary"
+                                    className="inline-flex size-7 items-center justify-center rounded-full transition-colors hover:bg-black/8 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-55"
                                   >
                                     <Minus className="size-3.5" />
                                   </button>
@@ -292,6 +283,7 @@ export function ReceiptLedger({
                                   </span>
                                   <button
                                     type="button"
+                                    disabled={disabled}
                                     aria-label={`Add one share for ${p.name} on ${item.name}`}
                                     onClick={() =>
                                       onChangeWeight(
@@ -300,7 +292,7 @@ export function ReceiptLedger({
                                         (weight ?? 1) + 1,
                                       )
                                     }
-                                    className="inline-flex size-7 items-center justify-center rounded-full transition-colors hover:bg-black/8 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-primary"
+                                    className="inline-flex size-7 items-center justify-center rounded-full transition-colors hover:bg-black/8 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-55"
                                   >
                                     <Plus className="size-3.5" />
                                   </button>
@@ -313,7 +305,7 @@ export function ReceiptLedger({
                             <button
                               key={p.client_id}
                               type="button"
-                              disabled={readOnly}
+                              disabled={readOnly || disabled}
                               aria-pressed={active}
                               style={chipStyle}
                               onClick={() =>
