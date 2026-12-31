@@ -98,6 +98,7 @@ class BillItem(Base):
     __table_args__ = (
         CheckConstraint("quantity >= 1", name="quantity_positive"),
         CheckConstraint("line_total_minor >= 0", name="line_total_non_negative"),
+        Index("ix_bill_items_bill_id", "bill_id"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
@@ -121,6 +122,7 @@ class BillAdjustment(Base):
     __tablename__ = "bill_adjustments"
     __table_args__ = (
         CheckConstraint("distribution IN ('proportional', 'equal')", name="distribution"),
+        Index("ix_bill_adjustments_bill_id", "bill_id"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
@@ -142,7 +144,10 @@ class BillAdjustment(Base):
 
 class ItemAllocation(Base):
     __tablename__ = "item_allocations"
-    __table_args__ = (CheckConstraint("weight >= 1", name="weight_positive"),)
+    __table_args__ = (
+        CheckConstraint("weight >= 1", name="weight_positive"),
+        Index("ix_item_allocations_participant_id", "participant_id"),
+    )
 
     item_id: Mapped[uuid.UUID] = mapped_column(
         Uuid,

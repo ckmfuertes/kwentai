@@ -69,7 +69,9 @@ async def test_bills_crud_and_summary_counts(db_ctx: DbTestContext) -> None:
 
         list_resp = await client.get("/api/v1/bills", headers=headers)
         assert list_resp.status_code == 200
-        summaries = list_resp.json()
+        page = list_resp.json()
+        assert page["has_more"] is False
+        summaries = page["items"]
         assert [s["title"] for s in summaries] == ["Team Dinner", "Older Bill"]
         assert summaries[0]["participant_count"] == 3
         assert summaries[0]["paid_count"] == 0
@@ -424,3 +426,34 @@ async def test_post_rejects_invalid_client_id_references(
             json=payload,
         )
     assert resp.status_code == 422
+
+
+async def test_bills_list_pagination_limit_and_offset(db_ctx: DbTestContext) -> None:
+    alice = await db_ctx.create_profile(email_prefix="alice-page", display_name="Alice")
+    headers = db_ctx.auth_headers(alice)
+
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=db_ctx.app),
+        base_url="http://test",
+    ) as client:
+        for day, title in [(10, "Bill 1"), (11, "Bill 2"), (12, "Bill 3")]:
+            payload = _sample_bill_payload()
+            payload["title"] = title
+            payload["bill_date"] = f"2026-02-{day:02d}"
+            created = await client.post("/api/v1/bills", headers=headers, json=payload)
+            assert created.status_code == 201
+
+        page1 = await client.get("/api/v1/bills?limit=2&offset=0", headers=headers)
+        assert page1.status_code == 200
+        body1 = page1.json()
+        assert [item["title"] for item in body1["items"]] == ["Bill 3", "Bill 2"]
+        assert body1["has_more"] is True
+
+        page2 = await client.get("/api/v1/bills?limit=2&offset=2", headers=headers)
+        assert page2.status_code == 200
+        body2 = page2.json()
+        assert [item["title"] for item in body2["items"]] == ["Bill 1"]
+        assert body2["has_more"] is False
+
+        bad_limit = await client.get("/api/v1/bills?limit=101", headers=headers)
+        assert bad_limit.status_code == 422

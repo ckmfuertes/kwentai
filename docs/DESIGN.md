@@ -84,5 +84,5 @@ Each friend receives a deterministic soft color (coral-rose, slate-blue, amber-o
 | `<AppFooter />` | `src/components/app-footer.tsx` | Slim dark pine-emerald footer: `KwentAI` + `Log in` and `GitHub`. |
 | `<ReceiptLedger />` | `src/components/receipt-ledger.tsx` | Serrated receipt card, decluttered header/footer, color-coded chips, weight steppers. |
 | `<SplitBreakdown />` | `src/components/split-breakdown.tsx` | Pine-emerald total card (with `Preview chat summary`), unnamed alert, individual floating friend cards. |
-| `<LiveDemoStage />` | `src/components/live-demo-stage.tsx` | Embedded `/` workspace: silent `GET /healthz`, `GET /api/v1/demo/bills`, inline cold-start shimmer, debounced `POST /api/v1/split/preview`. |
+| `<LiveDemoStage />` | `src/components/live-demo-stage.tsx` | Embedded `/` workspace: pre-computed `demo-bills.json` instant render, silent `GET /healthz`, debounced `POST /api/v1/split/preview` on taps with retry button. |
 | `<MobileTotalBar />` | `src/components/mobile-total-bar.tsx` | Luminous-styled sticky mobile sheet trigger reserved for Slice 8 bill editor routes (not rendered on `/`). |

@@ -3,7 +3,7 @@ import inspect
 import logging
 import uuid
 from collections.abc import Callable
-from datetime import UTC, date, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any, Literal, Protocol
 
 from fastapi import HTTPException, status
@@ -11,7 +11,7 @@ from google import genai
 from google.genai import errors as genai_errors
 from google.genai import types
 from pydantic import ValidationError
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
@@ -23,10 +23,13 @@ from app.services.splitter import compute_split
 MAX_RECEIPT_BYTES = 5 * 1024 * 1024
 MODEL_TIMEOUT_SECONDS = 25.0
 COUNTED_SCAN_STATUSES = ("success", "not_receipt")
+PENDING_SCAN_TTL = timedelta(minutes=2)
+# Stable 64-bit key serializing quota check + pending reservation for milliseconds.
+SCAN_QUOTA_ADVISORY_LOCK_KEY = 481_920_371_042
 
 logger = logging.getLogger(__name__)
 
-ScanLogStatus = Literal["success", "not_receipt", "upstream_error"]
+ScanLogStatus = Literal["pending", "success", "not_receipt", "upstream_error"]
 
 RECEIPT_SYSTEM_PROMPT = """\
 You extract structured receipt data into JSON.
@@ -184,12 +187,18 @@ def validate_receipt_bytes(data: bytes) -> str:
     return mime_type
 
 
-async def _enforce_daily_quotas(
+async def _reserve_scan_slot(
     session: AsyncSession,
+    *,
     user_id: uuid.UUID,
-    today_utc: date,
+    now_utc: datetime,
+    model_used: str,
     settings: Settings,
-) -> None:
+) -> uuid.UUID:
+    today_utc = now_utc.date()
+    stale_cutoff = now_utc - PENDING_SCAN_TTL
+
+    await session.execute(select(func.pg_advisory_xact_lock(SCAN_QUOTA_ADVISORY_LOCK_KEY)))
     row = (
         await session.execute(
             select(
@@ -197,22 +206,38 @@ async def _enforce_daily_quotas(
                 func.count(ScanLog.id),
             ).where(
                 ScanLog.scanned_date == today_utc,
-                ScanLog.status.in_(COUNTED_SCAN_STATUSES),
+                or_(
+                    ScanLog.status.in_(COUNTED_SCAN_STATUSES),
+                    (ScanLog.status == "pending") & (ScanLog.created_at >= stale_cutoff),
+                ),
             )
         )
     ).one()
     user_count, global_count = int(row[0]), int(row[1])
 
     if user_count >= settings.DAILY_SCAN_LIMIT:
+        await session.rollback()
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             detail="Daily receipt scan limit reached",
         )
     if global_count >= settings.GLOBAL_DAILY_SCAN_LIMIT:
+        await session.rollback()
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             detail="Global daily receipt scan limit reached",
         )
+
+    pending_log = ScanLog(
+        user_id=user_id,
+        scanned_date=today_utc,
+        model_used=model_used,
+        status="pending",
+        created_at=now_utc,
+    )
+    session.add(pending_log)
+    await session.commit()
+    return pending_log.id
 
 
 def _build_reconciliation(extracted: ExtractedReceipt) -> ReceiptReconciliation:
@@ -250,21 +275,15 @@ def _build_reconciliation(extracted: ExtractedReceipt) -> ReceiptReconciliation:
     )
 
 
-async def _record_scan_log(
+async def _finalize_scan_log(
     session: AsyncSession,
     *,
-    user_id: uuid.UUID,
-    scanned_date: date,
+    log_id: uuid.UUID,
     model_used: str,
     log_status: ScanLogStatus,
 ) -> None:
-    session.add(
-        ScanLog(
-            user_id=user_id,
-            scanned_date=scanned_date,
-            model_used=model_used,
-            status=log_status,
-        )
+    await session.execute(
+        update(ScanLog).where(ScanLog.id == log_id).values(model_used=model_used, status=log_status)
     )
     await session.commit()
 
@@ -278,11 +297,6 @@ async def scan_receipt(
     extractor: ReceiptExtractor,
 ) -> ReceiptScanResponse:
     mime_type = validate_receipt_bytes(image_bytes)
-    today_utc = datetime.now(UTC).date()
-    await _enforce_daily_quotas(session, user_id, today_utc, settings)
-    # Release DB connection back to the pool while waiting on Gemini.
-    await session.rollback()
-
     primary_model = settings.GEMINI_PRIMARY_MODEL.strip()
     fallback_model = settings.GEMINI_FALLBACK_MODEL.strip()
     if not primary_model:
@@ -290,6 +304,15 @@ async def scan_receipt(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Receipt scanner model is not configured",
         )
+
+    now_utc = datetime.now(UTC)
+    log_id = await _reserve_scan_slot(
+        session,
+        user_id=user_id,
+        now_utc=now_utc,
+        model_used=primary_model,
+        settings=settings,
+    )
 
     model_used = primary_model
     try:
@@ -309,10 +332,9 @@ async def scan_receipt(
                 mime_type=mime_type,
             )
     except (GeminiRetryableError, GeminiUpstreamError) as exc:
-        await _record_scan_log(
+        await _finalize_scan_log(
             session,
-            user_id=user_id,
-            scanned_date=today_utc,
+            log_id=log_id,
             model_used=model_used,
             log_status="upstream_error",
         )
@@ -322,10 +344,9 @@ async def scan_receipt(
         ) from exc
 
     if not extracted.is_receipt:
-        await _record_scan_log(
+        await _finalize_scan_log(
             session,
-            user_id=user_id,
-            scanned_date=today_utc,
+            log_id=log_id,
             model_used=model_used,
             log_status="not_receipt",
         )
@@ -335,10 +356,9 @@ async def scan_receipt(
         )
 
     reconciliation = _build_reconciliation(extracted)
-    await _record_scan_log(
+    await _finalize_scan_log(
         session,
-        user_id=user_id,
-        scanned_date=today_utc,
+        log_id=log_id,
         model_used=model_used,
         log_status="success",
     )

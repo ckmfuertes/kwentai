@@ -14,7 +14,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   apiClient,
@@ -25,6 +24,7 @@ import {
   getSupabaseClient,
   isSupabaseConfigured,
 } from "@/lib/supabase/client";
+import LoginLoading from "./loading";
 
 type AuthStage =
   | { kind: "loading" }
@@ -103,43 +103,7 @@ export default function LoginPage() {
       const { data } = await supabase.auth.getSession();
       if (controller.signal.aborted) return;
       if (data.session?.user?.email) {
-        const sessionEmail = data.session.user.email;
-        try {
-          const {
-            data: profile,
-            error,
-            response,
-          } = await apiClient.GET("/api/v1/me", { signal: controller.signal });
-          if (controller.signal.aborted) return;
-
-          if (response.ok && profile) {
-            if (profile.status === "active") {
-              router.replace("/bills");
-              return;
-            }
-            setStage({ kind: "profile", profile });
-            return;
-          }
-
-          const fallback =
-            response.status === 404
-              ? "Your login worked, but your KwentAI profile hasn't been provisioned yet."
-              : "Could not verify your account status right now.";
-          setStage({
-            kind: "profile_error",
-            email: sessionEmail,
-            status: response.status,
-            message: extractApiError(error, fallback),
-          });
-        } catch {
-          if (controller.signal.aborted) return;
-          setStage({
-            kind: "profile_error",
-            email: sessionEmail,
-            message:
-              "The server may still be waking up. Give it a moment and check again.",
-          });
-        }
+        await loadProfile(data.session.user.email, controller.signal);
       } else {
         setStage({ kind: "signed_out" });
       }
@@ -242,31 +206,12 @@ export default function LoginPage() {
     setStage({ kind: "signed_out" });
   };
 
+  if (stage.kind === "loading" || stage.kind === "checking_profile") {
+    return <LoginLoading />;
+  }
+
   return (
     <div className="luminous-auth-wash flex min-h-[calc(100dvh-62px-76px)] items-center justify-center px-5 py-10 pb-16">
-      {stage.kind === "loading" || stage.kind === "checking_profile" ? (
-        <div
-          role="status"
-          aria-label="Loading login"
-          className="shadow-card w-full max-w-[430px] rounded-[22px] border border-neutral-200/80 bg-white p-7"
-        >
-          <Skeleton className="h-7 w-40 rounded-lg bg-neutral-200/80" />
-          <Skeleton className="mt-2.5 h-4 w-64 rounded-md bg-neutral-200/70" />
-          <Skeleton className="mt-5 h-[46px] w-full rounded-full bg-neutral-200/70" />
-          <div className="mt-5 space-y-4">
-            <div className="space-y-1.5">
-              <Skeleton className="h-3.5 w-12 rounded-md bg-neutral-200/80" />
-              <Skeleton className="h-[46px] w-full rounded-[14px] bg-neutral-100" />
-            </div>
-            <div className="space-y-1.5">
-              <Skeleton className="h-3.5 w-16 rounded-md bg-neutral-200/80" />
-              <Skeleton className="h-[46px] w-full rounded-[14px] bg-neutral-100" />
-            </div>
-            <Skeleton className="mt-2 h-[50px] w-full rounded-full bg-neutral-200/80" />
-          </div>
-          <Skeleton className="mx-auto mt-5 h-4 w-48 rounded-md bg-neutral-200/60" />
-        </div>
-      ) : null}
 
       {stage.kind === "unconfigured" ? (
         <div className="shadow-card w-full max-w-[430px] rounded-[22px] border border-border bg-card p-7 text-center">

@@ -7,30 +7,13 @@ import { AlertCircle, AlertTriangle, RefreshCw } from "lucide-react";
 import { Money } from "@/components/money";
 import { SplitBreakdown } from "@/components/split-breakdown";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   apiClient,
   extractApiError,
-  pingHealthz,
   type PublicBillResponse,
 } from "@/lib/api/client";
+import { formatBillDate } from "@/lib/format";
 import { cleanDisplayTitle } from "@/lib/participant-colors";
-
-function formatPublicDate(isoDate: string): string {
-  const parts = isoDate.split("-");
-  if (parts.length !== 3) return isoDate;
-  const parsed = new Date(
-    Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])),
-  );
-  if (Number.isNaN(parsed.getTime())) return isoDate;
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(parsed);
-}
-
 import SharedBillLoading from "./loading";
 
 function SharedBillContent() {
@@ -53,7 +36,6 @@ function SharedBillContent() {
 
     void (async () => {
       try {
-        void pingHealthz(controller.signal);
         let res = await apiClient.GET("/api/v1/share/{slug}", {
           params: { path: { slug } },
           signal: controller.signal,
@@ -122,42 +104,16 @@ function SharedBillContent() {
 
   if (loading) {
     return (
-      <div
-        role="status"
-        aria-label="Loading shared bill"
-        className="mx-auto w-full max-w-[540px] px-4 py-8 sm:px-5"
-      >
+      <div>
         {isWaking ? (
-          <div className="mb-4 flex items-center gap-3 rounded-[16px] border border-border bg-card px-4 py-3 text-sm text-muted-foreground">
-            <div className="shimmer-bar h-2.5 w-20 shrink-0 rounded-full" />
-            <span>Waking up the calculator…</span>
+          <div className="mx-auto w-full max-w-[540px] px-4 pt-6 sm:px-5">
+            <div className="flex items-center gap-3 rounded-[16px] border border-border bg-card px-4 py-3 text-sm text-muted-foreground">
+              <div className="shimmer-bar h-2.5 w-20 shrink-0 rounded-full" />
+              <span>Waking up the calculator…</span>
+            </div>
           </div>
         ) : null}
-        <div className="mb-5 space-y-2">
-          <Skeleton className="h-7 w-56 rounded-lg bg-neutral-200/80" />
-          <Skeleton className="h-4 w-40 rounded-md bg-neutral-200/60" />
-        </div>
-        <div className="space-y-3">
-          <div className="shadow-card rounded-[22px] border border-neutral-200/80 bg-white p-6">
-            <Skeleton className="h-4 w-20 rounded-md bg-neutral-200/70" />
-            <Skeleton className="mt-3 h-10 w-44 rounded-lg bg-neutral-200/80" />
-            <Skeleton className="mt-4 h-11 w-full rounded-full bg-neutral-100" />
-          </div>
-          {[1, 2].map((row) => (
-            <div
-              key={row}
-              className="shadow-card rounded-[20px] border border-neutral-200/80 bg-white p-4"
-            >
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <Skeleton className="size-10 rounded-full bg-neutral-200/70" />
-                  <Skeleton className="h-4 w-28 rounded-md bg-neutral-200/80" />
-                </div>
-                <Skeleton className="h-5 w-20 rounded-md bg-neutral-200/80" />
-              </div>
-            </div>
-          ))}
-        </div>
+        <SharedBillLoading />
       </div>
     );
   }
@@ -230,7 +186,7 @@ function SharedBillContent() {
           {cleanDisplayTitle(bill.title)}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          {formatPublicDate(bill.bill_date)} · {bill.currency}
+          {formatBillDate(bill.bill_date)} · {bill.currency}
           {bill.payer_name ? ` · Paid by ${bill.payer_name}` : ""}
         </p>
 

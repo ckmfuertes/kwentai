@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 import httpx
 
 from app.core.config import Settings
@@ -42,6 +45,11 @@ async def test_demo_bills_and_split_preview_parity() -> None:
         grocery_split = by_slug["grocery-unassigned"]["split"]
         assert grocery_split["unassigned"]["total_minor"] > 0
         assert grocery_split["reconciliation_delta_minor"] == 10
+
+        static_demo_path = (
+            Path(__file__).resolve().parents[2] / "frontend" / "src" / "lib" / "demo-bills.json"
+        )
+        assert json.loads(static_demo_path.read_text(encoding="utf-8")) == bills
 
 
 async def test_split_preview_rejects_invalid_references() -> None:

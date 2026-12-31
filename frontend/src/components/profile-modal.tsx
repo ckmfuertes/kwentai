@@ -131,7 +131,7 @@ function ProfileModalForm({
         </Label>
         <textarea
           id="profile-payment-note"
-          rows={2}
+          rows={3}
           maxLength={500}
           value={defaultPaymentNote}
           onChange={(e) => {
@@ -139,7 +139,7 @@ function ProfileModalForm({
             setSavedNotice(false);
           }}
           placeholder="GCash 0917 000 0000 · Juan D."
-          className="w-full resize-none rounded-[14px] border border-input bg-background px-3.5 py-2.5 text-[15px] leading-snug text-foreground transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="min-h-24 w-full resize-y rounded-[14px] border border-input bg-background px-3.5 py-2.5 text-[15px] leading-snug text-foreground transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
         />
         <p className="text-xs text-muted-foreground">
           Prefilled on new bills and included in your shared summary.

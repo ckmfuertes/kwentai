@@ -14,6 +14,7 @@ from app.schemas.bill import (
     BillAllocationResponse,
     BillDetailResponse,
     BillItemResponse,
+    BillListResponse,
     BillParticipantResponse,
     BillSummaryResponse,
     BillWriteRequest,
@@ -236,18 +237,28 @@ def _to_bill_detail(
     )
 
 
-async def list_bills(session: AsyncSession, owner_id: uuid.UUID) -> list[BillSummaryResponse]:
-    bills = list(
+async def list_bills(
+    session: AsyncSession,
+    owner_id: uuid.UUID,
+    *,
+    limit: int = 20,
+    offset: int = 0,
+) -> BillListResponse:
+    rows = list(
         (
             await session.scalars(
                 select(Bill)
                 .where(Bill.owner_id == owner_id)
-                .order_by(Bill.bill_date.desc(), Bill.created_at.desc())
+                .order_by(Bill.bill_date.desc(), Bill.created_at.desc(), Bill.id.desc())
+                .offset(offset)
+                .limit(limit + 1)
             )
         ).all()
     )
+    has_more = len(rows) > limit
+    bills = rows[:limit]
     if not bills:
-        return []
+        return BillListResponse(items=[], has_more=False)
 
     bill_ids = [b.id for b in bills]
     participants_by_bill: dict[uuid.UUID, list[BillParticipant]] = defaultdict(list)
@@ -324,7 +335,7 @@ async def list_bills(session: AsyncSession, owner_id: uuid.UUID) -> list[BillSum
                 updated_at=bill.updated_at,
             )
         )
-    return summaries
+    return BillListResponse(items=summaries, has_more=has_more)
 
 
 async def get_bill_detail(session: AsyncSession, bill: Bill) -> BillDetailResponse:

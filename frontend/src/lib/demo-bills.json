@@ -1,0 +1,598 @@
+[
+  {
+    "slug": "ph-vat-dinner",
+    "title": "Manam Dinner \u2014 BGC",
+    "description": "VAT-inclusive dinner (info-only tax), 10% service charge, and 3-way ties.",
+    "bill_date": "2026-02-14",
+    "currency": "PHP",
+    "payment_note": "GCash 0917-555-0142 (Ana)",
+    "draft": {
+      "participants": [
+        {
+          "client_id": "ana",
+          "name": "Ana",
+          "is_paid": false,
+          "paid_at": null,
+          "paid_amount_minor": null
+        },
+        {
+          "client_id": "ben",
+          "name": "Ben",
+          "is_paid": false,
+          "paid_at": null,
+          "paid_amount_minor": null
+        },
+        {
+          "client_id": "carla",
+          "name": "Carla",
+          "is_paid": false,
+          "paid_at": null,
+          "paid_amount_minor": null
+        }
+      ],
+      "items": [
+        {
+          "name": "House Crispy Sisig",
+          "quantity": 1,
+          "line_total_minor": 34500,
+          "allocations": [
+            {
+              "participant_client_id": "ana",
+              "weight": 1
+            },
+            {
+              "participant_client_id": "ben",
+              "weight": 1
+            },
+            {
+              "participant_client_id": "carla",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "name": "Garlic Butter Shrimp",
+          "quantity": 1,
+          "line_total_minor": 49500,
+          "allocations": [
+            {
+              "participant_client_id": "ana",
+              "weight": 1
+            },
+            {
+              "participant_client_id": "ben",
+              "weight": 1
+            },
+            {
+              "participant_client_id": "carla",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "name": "Sinigang na Baboy",
+          "quantity": 1,
+          "line_total_minor": 46000,
+          "allocations": [
+            {
+              "participant_client_id": "ana",
+              "weight": 1
+            },
+            {
+              "participant_client_id": "carla",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "name": "Iced Calamansi",
+          "quantity": 3,
+          "line_total_minor": 29700,
+          "allocations": [
+            {
+              "participant_client_id": "ana",
+              "weight": 1
+            },
+            {
+              "participant_client_id": "ben",
+              "weight": 1
+            },
+            {
+              "participant_client_id": "carla",
+              "weight": 1
+            }
+          ]
+        }
+      ],
+      "adjustments": [
+        {
+          "label": "Service Charge (10%)",
+          "amount_minor": 15970,
+          "distribution": "proportional"
+        }
+      ],
+      "paid_by_client_id": "ana",
+      "included_tax_minor": 17111,
+      "printed_total_minor": 175670
+    },
+    "split": {
+      "items_subtotal_minor": 159700,
+      "adjustments_total_minor": 15970,
+      "computed_total_minor": 175670,
+      "printed_total_minor": 175670,
+      "reconciliation_delta_minor": 0,
+      "included_tax_minor": 17111,
+      "participants": [
+        {
+          "participant_id": "ana",
+          "name": "Ana",
+          "sort_order": 0,
+          "is_payer": true,
+          "item_subtotal_minor": 60900,
+          "adjustments_minor": 6090,
+          "total_minor": 66990,
+          "owes_minor": 0,
+          "is_paid": false,
+          "paid_at": null,
+          "paid_amount_minor": null,
+          "paid_drift_minor": null,
+          "items": [
+            {
+              "item_id": "i-0",
+              "name": "House Crispy Sisig",
+              "weight": 1,
+              "share_minor": 11500
+            },
+            {
+              "item_id": "i-1",
+              "name": "Garlic Butter Shrimp",
+              "weight": 1,
+              "share_minor": 16500
+            },
+            {
+              "item_id": "i-2",
+              "name": "Sinigang na Baboy",
+              "weight": 1,
+              "share_minor": 23000
+            },
+            {
+              "item_id": "i-3",
+              "name": "Iced Calamansi",
+              "weight": 1,
+              "share_minor": 9900
+            }
+          ]
+        },
+        {
+          "participant_id": "ben",
+          "name": "Ben",
+          "sort_order": 1,
+          "is_payer": false,
+          "item_subtotal_minor": 37900,
+          "adjustments_minor": 3790,
+          "total_minor": 41690,
+          "owes_minor": 41690,
+          "is_paid": false,
+          "paid_at": null,
+          "paid_amount_minor": null,
+          "paid_drift_minor": null,
+          "items": [
+            {
+              "item_id": "i-0",
+              "name": "House Crispy Sisig",
+              "weight": 1,
+              "share_minor": 11500
+            },
+            {
+              "item_id": "i-1",
+              "name": "Garlic Butter Shrimp",
+              "weight": 1,
+              "share_minor": 16500
+            },
+            {
+              "item_id": "i-3",
+              "name": "Iced Calamansi",
+              "weight": 1,
+              "share_minor": 9900
+            }
+          ]
+        },
+        {
+          "participant_id": "carla",
+          "name": "Carla",
+          "sort_order": 2,
+          "is_payer": false,
+          "item_subtotal_minor": 60900,
+          "adjustments_minor": 6090,
+          "total_minor": 66990,
+          "owes_minor": 66990,
+          "is_paid": false,
+          "paid_at": null,
+          "paid_amount_minor": null,
+          "paid_drift_minor": null,
+          "items": [
+            {
+              "item_id": "i-0",
+              "name": "House Crispy Sisig",
+              "weight": 1,
+              "share_minor": 11500
+            },
+            {
+              "item_id": "i-1",
+              "name": "Garlic Butter Shrimp",
+              "weight": 1,
+              "share_minor": 16500
+            },
+            {
+              "item_id": "i-2",
+              "name": "Sinigang na Baboy",
+              "weight": 1,
+              "share_minor": 23000
+            },
+            {
+              "item_id": "i-3",
+              "name": "Iced Calamansi",
+              "weight": 1,
+              "share_minor": 9900
+            }
+          ]
+        }
+      ],
+      "unassigned": {
+        "item_subtotal_minor": 0,
+        "adjustments_minor": 0,
+        "total_minor": 0,
+        "items": []
+      }
+    }
+  },
+  {
+    "slug": "coffee-run-promo",
+    "title": "Team Coffee Run",
+    "description": "Multi-quantity weights, promo discount, delivery fee, and a zero-item friend.",
+    "bill_date": "2026-02-18",
+    "currency": "PHP",
+    "payment_note": "Maya 0918-555-0199 (Marco)",
+    "draft": {
+      "participants": [
+        {
+          "client_id": "marco",
+          "name": "Marco",
+          "is_paid": false,
+          "paid_at": null,
+          "paid_amount_minor": null
+        },
+        {
+          "client_id": "liza",
+          "name": "Liza",
+          "is_paid": false,
+          "paid_at": null,
+          "paid_amount_minor": null
+        },
+        {
+          "client_id": "ken",
+          "name": "Ken",
+          "is_paid": false,
+          "paid_at": null,
+          "paid_amount_minor": null
+        },
+        {
+          "client_id": "sam",
+          "name": "Sam",
+          "is_paid": false,
+          "paid_at": null,
+          "paid_amount_minor": null
+        }
+      ],
+      "items": [
+        {
+          "name": "Iced Spanish Latte",
+          "quantity": 3,
+          "line_total_minor": 54000,
+          "allocations": [
+            {
+              "participant_client_id": "marco",
+              "weight": 2
+            },
+            {
+              "participant_client_id": "liza",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "name": "Matcha Cream Frappe",
+          "quantity": 1,
+          "line_total_minor": 21500,
+          "allocations": [
+            {
+              "participant_client_id": "ken",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "name": "Butter Croissant",
+          "quantity": 2,
+          "line_total_minor": 25000,
+          "allocations": [
+            {
+              "participant_client_id": "liza",
+              "weight": 1
+            },
+            {
+              "participant_client_id": "ken",
+              "weight": 1
+            }
+          ]
+        }
+      ],
+      "adjustments": [
+        {
+          "label": "Promo Voucher",
+          "amount_minor": -15000,
+          "distribution": "proportional"
+        },
+        {
+          "label": "Delivery Fee",
+          "amount_minor": 5900,
+          "distribution": "equal"
+        }
+      ],
+      "paid_by_client_id": "marco",
+      "included_tax_minor": null,
+      "printed_total_minor": 91400
+    },
+    "split": {
+      "items_subtotal_minor": 100500,
+      "adjustments_total_minor": -9100,
+      "computed_total_minor": 91400,
+      "printed_total_minor": 91400,
+      "reconciliation_delta_minor": 0,
+      "included_tax_minor": null,
+      "participants": [
+        {
+          "participant_id": "marco",
+          "name": "Marco",
+          "sort_order": 0,
+          "is_payer": true,
+          "item_subtotal_minor": 36000,
+          "adjustments_minor": -3406,
+          "total_minor": 32594,
+          "owes_minor": 0,
+          "is_paid": false,
+          "paid_at": null,
+          "paid_amount_minor": null,
+          "paid_drift_minor": null,
+          "items": [
+            {
+              "item_id": "i-0",
+              "name": "Iced Spanish Latte",
+              "weight": 2,
+              "share_minor": 36000
+            }
+          ]
+        },
+        {
+          "participant_id": "liza",
+          "name": "Liza",
+          "sort_order": 1,
+          "is_payer": false,
+          "item_subtotal_minor": 30500,
+          "adjustments_minor": -2585,
+          "total_minor": 27915,
+          "owes_minor": 27915,
+          "is_paid": false,
+          "paid_at": null,
+          "paid_amount_minor": null,
+          "paid_drift_minor": null,
+          "items": [
+            {
+              "item_id": "i-0",
+              "name": "Iced Spanish Latte",
+              "weight": 1,
+              "share_minor": 18000
+            },
+            {
+              "item_id": "i-2",
+              "name": "Butter Croissant",
+              "weight": 1,
+              "share_minor": 12500
+            }
+          ]
+        },
+        {
+          "participant_id": "ken",
+          "name": "Ken",
+          "sort_order": 2,
+          "is_payer": false,
+          "item_subtotal_minor": 34000,
+          "adjustments_minor": -3109,
+          "total_minor": 30891,
+          "owes_minor": 30891,
+          "is_paid": false,
+          "paid_at": null,
+          "paid_amount_minor": null,
+          "paid_drift_minor": null,
+          "items": [
+            {
+              "item_id": "i-1",
+              "name": "Matcha Cream Frappe",
+              "weight": 1,
+              "share_minor": 21500
+            },
+            {
+              "item_id": "i-2",
+              "name": "Butter Croissant",
+              "weight": 1,
+              "share_minor": 12500
+            }
+          ]
+        },
+        {
+          "participant_id": "sam",
+          "name": "Sam",
+          "sort_order": 3,
+          "is_payer": false,
+          "item_subtotal_minor": 0,
+          "adjustments_minor": 0,
+          "total_minor": 0,
+          "owes_minor": 0,
+          "is_paid": false,
+          "paid_at": null,
+          "paid_amount_minor": null,
+          "paid_drift_minor": null,
+          "items": []
+        }
+      ],
+      "unassigned": {
+        "item_subtotal_minor": 0,
+        "adjustments_minor": 0,
+        "total_minor": 0,
+        "items": []
+      }
+    }
+  },
+  {
+    "slug": "grocery-unassigned",
+    "title": "Weekend Grocery Run",
+    "description": "Unassigned item absorbing proportional tax plus a reconciliation mismatch.",
+    "bill_date": "2026-02-20",
+    "currency": "USD",
+    "payment_note": "Venmo @jay-splits",
+    "draft": {
+      "participants": [
+        {
+          "client_id": "jay",
+          "name": "Jay",
+          "is_paid": false,
+          "paid_at": null,
+          "paid_amount_minor": null
+        },
+        {
+          "client_id": "mia",
+          "name": "Mia",
+          "is_paid": false,
+          "paid_at": null,
+          "paid_amount_minor": null
+        }
+      ],
+      "items": [
+        {
+          "name": "Oat Milk (2-pack)",
+          "quantity": 1,
+          "line_total_minor": 898,
+          "allocations": [
+            {
+              "participant_client_id": "jay",
+              "weight": 1
+            },
+            {
+              "participant_client_id": "mia",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "name": "Avocados",
+          "quantity": 4,
+          "line_total_minor": 600,
+          "allocations": [
+            {
+              "participant_client_id": "mia",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "name": "Mixed Snacks (Unassigned)",
+          "quantity": 1,
+          "line_total_minor": 502,
+          "allocations": []
+        }
+      ],
+      "adjustments": [
+        {
+          "label": "Sales Tax (8%)",
+          "amount_minor": 160,
+          "distribution": "proportional"
+        }
+      ],
+      "paid_by_client_id": "jay",
+      "included_tax_minor": null,
+      "printed_total_minor": 2150
+    },
+    "split": {
+      "items_subtotal_minor": 2000,
+      "adjustments_total_minor": 160,
+      "computed_total_minor": 2160,
+      "printed_total_minor": 2150,
+      "reconciliation_delta_minor": 10,
+      "included_tax_minor": null,
+      "participants": [
+        {
+          "participant_id": "jay",
+          "name": "Jay",
+          "sort_order": 0,
+          "is_payer": true,
+          "item_subtotal_minor": 449,
+          "adjustments_minor": 36,
+          "total_minor": 485,
+          "owes_minor": 0,
+          "is_paid": false,
+          "paid_at": null,
+          "paid_amount_minor": null,
+          "paid_drift_minor": null,
+          "items": [
+            {
+              "item_id": "i-0",
+              "name": "Oat Milk (2-pack)",
+              "weight": 1,
+              "share_minor": 449
+            }
+          ]
+        },
+        {
+          "participant_id": "mia",
+          "name": "Mia",
+          "sort_order": 1,
+          "is_payer": false,
+          "item_subtotal_minor": 1049,
+          "adjustments_minor": 84,
+          "total_minor": 1133,
+          "owes_minor": 1133,
+          "is_paid": false,
+          "paid_at": null,
+          "paid_amount_minor": null,
+          "paid_drift_minor": null,
+          "items": [
+            {
+              "item_id": "i-0",
+              "name": "Oat Milk (2-pack)",
+              "weight": 1,
+              "share_minor": 449
+            },
+            {
+              "item_id": "i-1",
+              "name": "Avocados",
+              "weight": 1,
+              "share_minor": 600
+            }
+          ]
+        }
+      ],
+      "unassigned": {
+        "item_subtotal_minor": 502,
+        "adjustments_minor": 40,
+        "total_minor": 542,
+        "items": [
+          {
+            "item_id": "i-2",
+            "name": "Mixed Snacks (Unassigned)",
+            "line_total_minor": 502
+          }
+        ]
+      }
+    }
+  }
+]

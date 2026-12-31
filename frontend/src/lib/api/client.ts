@@ -20,6 +20,7 @@ export type ProfileResponse = ApiSchemas["ProfileResponse"];
 export type ProfileUpdateRequest = ApiSchemas["ProfileUpdateRequest"];
 export type ReceiptScanResponse = ApiSchemas["ReceiptScanResponse"];
 export type BillSummaryResponse = ApiSchemas["BillSummaryResponse"];
+export type BillListResponse = ApiSchemas["BillListResponse"];
 export type BillDetailResponse = ApiSchemas["BillDetailResponse"];
 export type BillWriteRequest = ApiSchemas["BillWriteRequest"];
 export type BillParticipantWrite = ApiSchemas["BillParticipantWrite"];
