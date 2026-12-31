@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 import { AlertTriangle, Minus, Plus, X } from "lucide-react";
 import { Money } from "@/components/money";
 import type { SplitPreviewRequest, SplitResult } from "@/lib/api/client";
@@ -28,7 +28,6 @@ interface ReceiptLedgerProps {
     nextWeight: number,
   ) => void;
   onChangePayer?: (participantClientId: string) => void;
-  headerAction?: ReactNode;
 }
 
 function formatBillDate(isoDate: string): string {
@@ -58,7 +57,6 @@ export function ReceiptLedger({
   onToggleAllocation,
   onChangeWeight,
   onChangePayer,
-  headerAction,
 }: ReceiptLedgerProps) {
   const participants = draft.participants ?? [];
   const items = draft.items ?? [];
@@ -74,16 +72,13 @@ export function ReceiptLedger({
       >
         {/* Decluttered receipt header */}
         <div className="flex flex-col gap-3 px-4 pb-4 pt-5 sm:px-[22px]">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <h2 className="truncate text-[20px] font-bold leading-snug tracking-[-0.02em] text-foreground">
-                {cleanDisplayTitle(title)}
-              </h2>
-              <p className="mt-0.5 text-[13px] text-muted-foreground">
-                {formatBillDate(billDate)} · {currency}
-              </p>
-            </div>
-            {headerAction ? <div className="shrink-0">{headerAction}</div> : null}
+          <div className="min-w-0">
+            <h2 className="truncate text-[20px] font-bold leading-snug tracking-[-0.02em] text-foreground">
+              {cleanDisplayTitle(title)}
+            </h2>
+            <p className="mt-0.5 text-[13px] text-muted-foreground">
+              {formatBillDate(billDate)} · {currency}
+            </p>
           </div>
 
           {!readOnly && onChangePayer && participants.length > 0 ? (

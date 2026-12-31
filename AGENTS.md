@@ -77,6 +77,7 @@ kwentai/
 │   │       │   └── client.ts        # openapi-fetch client + auth header + retry wrapper
 │   │       ├── supabase/
 │   │       │   └── client.ts        # Browser Supabase auth helper
+│   │       ├── demo-bills.json      # Pre-computed demo payloads (parity-tested vs demo.py)
 │   │       ├── image-compress.ts    # Canvas resize/compress (<=1600px, JPEG ~0.8)
 │   │       ├── money.ts             # Display formatting ONLY (no split math)
 │   │       ├── participant-colors.ts # Deterministic chip/avatar colors + title cleanup

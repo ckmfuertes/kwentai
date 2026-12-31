@@ -47,7 +47,13 @@ export function formatChatSummary({
   }
 
   if (paymentNote && paymentNote.trim()) {
-    lines.push("", `Send to: ${paymentNote.trim()}`);
+    const trimmedNote = paymentNote.trim();
+    lines.push(
+      "",
+      trimmedNote.includes("\n")
+        ? `Send to:\n${trimmedNote}`
+        : `Send to: ${trimmedNote}`,
+    );
   }
 
   return lines.join("\n");

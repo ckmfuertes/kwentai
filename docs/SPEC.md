@@ -157,13 +157,13 @@ Idempotent SQL script run manually once in Supabase SQL Editor (outside Alembic)
 ## 5. Frontend Routes & Operational UX
 
 - **5 route groups:**
-  1. `/` — Luminous Fintech landing page with embedded interactive live receipt demo (`GET /api/v1/demo/bills` + debounced `POST /api/v1/split/preview`; redirects active signed-in users to `/bills`).
+  1. `/` — Luminous Fintech landing page with embedded interactive live receipt demo (pre-computed `src/lib/demo-bills.json` synced with `GET /api/v1/demo/bills` + debounced `POST /api/v1/split/preview` on taps; redirects active signed-in users to `/bills`).
   2. `/login` — Supabase Auth log-in/sign-up (with optional `display_name` metadata and password visibility toggle) + Pending Approval holding view (linking to `/#live-demo`) + Disabled view.
   3. `/bills` — My Bills list + Profile Settings modal (`display_name`, `default_payment_note`).
   4. `/bills/new` & `/bills/[id]` — Unified workspace: Snap/Upload (or Manual Add) -> OCR Reconciliation banner -> Item Assignment (with multi-qty hint badge) -> debounced (~250–300ms) live `POST /api/v1/split/preview` -> Save / Paid toggles, drift badges, Messenger copy summary, Share link toggle/rotate.
   5. `/s/[slug]` — Public read-only settlement view.
 - **No blocking SSR calls to Render:** Next.js Server Components must never call the FastAPI backend directly. Routes (`/`, `/bills`, `/s/[slug]`) paint an instant static shell / route-scoped neutral `<Skeleton />` and fetch FastAPI client-side via `src/lib/api/client.ts` so Render Free cold starts never hang SSR or trigger Vercel serverless timeouts.
-- **Cold-start UX:** Silent `GET /healthz` warm-up ping inside the embedded live demo stage with a calm inline `"Waking up the calculator…"` shimmer (no navbar status pill). Client-side Canvas resizes/compresses uploads (`<=1600px` long edge, JPEG ~0.8, target `<1 MB`) held in memory. Scan request uses `90s` timeout + 1x auto-retry on `502`/`503`/network failure before surfacing `"Retry Scan"`.
+- **Cold-start UX:** Silent `GET /healthz` warm-up ping on `/` while the pre-computed demo renders instantly; `/bills` and `/s/[slug]` show a calm inline `"Waking up the calculator…"` shimmer (no navbar status pill). Client-side Canvas resizes/compresses uploads (`<=1600px` long edge, JPEG ~0.8, target `<1 MB`) held in memory. Scan request uses `90s` timeout + 1x auto-retry on `502`/`503`/network failure before surfacing `"Retry Scan"`.
 - **PWA (manifest-only):** `src/app/manifest.ts`, `192x192` & `512x512` icons, `appleWebApp` metadata in `layout.tsx` (`display: "standalone"`). No offline Service Worker.
 
 ---

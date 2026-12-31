@@ -150,19 +150,19 @@ export default function BillsPage() {
 
   return (
     <div className="mx-auto w-full max-w-[920px] px-4 py-8 pb-16 sm:px-5">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex items-center justify-between gap-3 sm:items-end">
         <div className="min-w-0">
           <h1 className="text-[28px] font-bold tracking-[-0.03em] text-foreground">
             My bills
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mt-1 hidden text-sm text-muted-foreground sm:block">
             Tap a bill to update splits or track payments.
           </p>
         </div>
 
         <Link
           href="/bills/new"
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-[0_10px_22px_-12px_rgba(0,0,0,0.3)] transition-colors hover:bg-[var(--primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-[0_10px_22px_-12px_rgba(0,0,0,0.3)] transition-colors hover:bg-[var(--primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <Plus className="size-4" aria-hidden="true" />
           <span>New bill</span>

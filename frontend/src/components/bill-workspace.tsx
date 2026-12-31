@@ -775,7 +775,7 @@ export function BillWorkspace({
           isPublic: data.is_public,
         });
         setIsDirty(false);
-        setSaveSuccess("Changes saved.");
+        setSaveSuccess("Saved");
         setTimeout(() => setSaveSuccess(null), 2500);
       } else {
         const { data, error, response } = await apiClient.POST("/api/v1/bills", {
@@ -1051,7 +1051,7 @@ export function BillWorkspace({
           </Link>
           {isDirty ? (
             <span className="inline-flex items-center rounded-full border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] px-2.5 py-1 text-xs font-semibold text-[var(--status-warn-fg)]">
-              Unsaved changes
+              Unsaved
             </span>
           ) : saveSuccess ? (
             <span className="inline-flex items-center gap-1 rounded-full border border-[var(--status-paid-border)] bg-[var(--status-paid-bg)] px-2.5 py-1 text-xs font-semibold text-[var(--status-paid-fg)]">
@@ -1068,13 +1068,7 @@ export function BillWorkspace({
           className="min-h-11 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-[0_10px_22px_-12px_rgba(0,0,0,0.3)] hover:bg-[var(--primary-hover)]"
         >
           <Save className="size-4" aria-hidden="true" />
-          <span>
-            {saving
-              ? "Saving…"
-              : billMeta
-                ? "Save changes"
-                : "Save bill"}
-          </span>
+          <span>{saving ? "Saving…" : "Save"}</span>
         </Button>
       </div>
 
@@ -1159,15 +1153,6 @@ export function BillWorkspace({
               onToggleAllocation={handleToggleAllocation}
               onChangeWeight={handleChangeWeight}
               onChangePayer={handleChangePayer}
-              headerAction={
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("edit")}
-                  className="inline-flex min-h-9 items-center rounded-full border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                >
-                  Edit items
-                </button>
-              }
             />
           </TabsContent>
 
@@ -1322,7 +1307,7 @@ export function BillWorkspace({
                   </Label>
                   <textarea
                     id="payment-note"
-                    rows={2}
+                    rows={3}
                     maxLength={500}
                     value={draft.paymentNote}
                     onChange={(e) =>
@@ -1335,7 +1320,7 @@ export function BillWorkspace({
                       )
                     }
                     placeholder="GCash 0917 000 0000 · Juan D."
-                    className="w-full resize-none rounded-[14px] border border-input bg-background px-3.5 py-2.5 text-[15px] leading-snug text-foreground transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                    className="min-h-24 w-full resize-y rounded-[14px] border border-input bg-background px-3.5 py-2.5 text-[15px] leading-snug text-foreground transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                   />
                 </div>
               </div>

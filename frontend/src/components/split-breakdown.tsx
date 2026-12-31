@@ -44,6 +44,7 @@ function ParticipantCard({
   const hasUnderpaid = drift !== null && drift > 0;
   const hasOverpaid = drift !== null && drift < 0;
   const hasItems = person.items.length > 0;
+  const displayAmount = person.is_payer ? person.total_minor : person.owes_minor;
 
   return (
     <div
@@ -109,55 +110,39 @@ function ParticipantCard({
             </div>
 
             <p className="text-xs text-muted-foreground">
-              {person.is_payer ? (
+              Items{" "}
+              <Money
+                amountMinor={person.item_subtotal_minor}
+                currency={currency}
+                variant="compact"
+                className="text-muted-foreground"
+              />
+              {person.adjustments_minor !== 0 ? (
                 <>
-                  Own share{" "}
+                  {" "}
+                  ·{" "}
                   <Money
-                    amountMinor={person.total_minor}
+                    amountMinor={person.adjustments_minor}
                     currency={currency}
                     variant="compact"
+                    signed
                     className="text-muted-foreground"
                   />
                 </>
-              ) : (
-                <>
-                  Items{" "}
-                  <Money
-                    amountMinor={person.item_subtotal_minor}
-                    currency={currency}
-                    variant="compact"
-                    className="text-muted-foreground"
-                  />
-                  {person.adjustments_minor !== 0 ? (
-                    <>
-                      {" "}
-                      ·{" "}
-                      <Money
-                        amountMinor={person.adjustments_minor}
-                        currency={currency}
-                        variant="compact"
-                        signed
-                        className="text-muted-foreground"
-                      />
-                    </>
-                  ) : null}
-                </>
-              )}
+              ) : null}
             </p>
           </div>
         </div>
 
         <div className="shrink-0 text-right">
           <Money
-            amountMinor={person.is_payer ? 0 : person.owes_minor}
+            amountMinor={displayAmount}
             currency={currency}
             className={cn(
               "text-[15.5px] font-bold",
-              person.is_payer
-                ? "text-foreground"
-                : person.owes_minor < 0
-                  ? "text-[var(--status-credit-fg)]"
-                  : "text-foreground",
+              displayAmount < 0
+                ? "text-[var(--status-credit-fg)]"
+                : "text-foreground",
             )}
           />
           <p className="text-[11.5px] text-muted-foreground">
@@ -303,6 +288,8 @@ export function SplitBreakdown({
     split,
   });
 
+  const trimmedPaymentNote = paymentNote?.trim() ?? "";
+
   const doCopy = async () => {
     try {
       await navigator.clipboard.writeText(chatText);
@@ -375,10 +362,14 @@ export function SplitBreakdown({
           ) : null}
         </p>
 
-        {paymentNote ? (
-          <div className="mt-3.5 flex items-center justify-between gap-2 rounded-[14px] bg-[var(--ledger-hero-sub)] px-3 py-2 text-[12.5px] text-white">
-            <span className="text-[var(--ledger-hero-muted)]">Send to</span>
-            <strong className="truncate font-semibold">{paymentNote}</strong>
+        {trimmedPaymentNote ? (
+          <div className="mt-3.5 flex flex-col gap-0.5 rounded-[14px] bg-[var(--ledger-hero-sub)] px-3 py-2 text-[12.5px] text-white">
+            <span className="text-[11px] font-medium text-[var(--ledger-hero-muted)]">
+              Send to
+            </span>
+            <strong className="whitespace-pre-wrap break-words font-semibold leading-snug">
+              {trimmedPaymentNote}
+            </strong>
           </div>
         ) : null}
 
