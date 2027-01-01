@@ -4,6 +4,25 @@ Mobile-first group receipt and bill splitter built with **FastAPI**, **PostgreSQ
 
 Snap a receipt, fix any OCR typo, assign items individually, evenly, or by quantity weight, copy a chat-ready summary, share a live read-only link, and track who has paid—even after post-share edits.
 
+<a href="https://kwentai.vercel.app">
+  <img src="docs/screenshots/hero-landing.jpg" alt="KwentAI landing page and live interactive receipt demo" />
+</a>
+<p align="center">
+  <a href="https://kwentai.vercel.app"><strong>Live Demo — kwentai.vercel.app ↗</strong></a>
+</p>
+
+<table>
+  <tr>
+    <td width="33.3%"><img src="docs/screenshots/edit-receipt.jpg" alt="KwentAI — Edit receipt details and participants" /></td>
+    <td width="33.3%"><img src="docs/screenshots/assign-items.jpg" alt="KwentAI — Assign items and live split breakdown" /></td>
+    <td width="33.3%"><img src="docs/screenshots/shared-link.jpg" alt="KwentAI — Public read-only share view" /></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>1. Add the receipt</strong><br /><sub>Details, people &amp; totals</sub></td>
+    <td align="center"><strong>2. Assign items</strong><br /><sub>Evenly or by quantity</sub></td>
+    <td align="center"><strong>3. Share with friends</strong><br /><sub>Live link, zero login</sub></td>
+  </tr>
+</table>
 
 ---
 
